@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Learning Hub — 數位學習與互動教具資源庫，收錄微積分幾何維度演進與電機機械工業配電互動模擬實驗室。">
+  <title>Learning Hub — 數位學習與互動教具資源庫</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #dbe4ee;
+      --navy: #142f46;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --teal: #0f766e;
+      --amber: #b45309;
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(29, 78, 216, 0.09), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(15, 118, 110, 0.08), transparent 38%),
+        var(--bg);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: min(1080px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #0f2740 0%, #173d63 58%, #1d5584 100%);
+      color: #f8fafc;
+      padding: 48px 0 42px;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(125, 211, 252, 0.4);
+      color: #e0f2fe;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.8rem, 3.2vw, 2.55rem);
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: #cbd5e1;
+      font-size: 1.04rem;
+    }
+
+    .hero-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: transform 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.24);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+    }
+
+    .btn-outline-light:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary {
+      background: #f8fafc;
+      color: var(--navy);
+      border: 1px solid var(--line);
+    }
+
+    .btn-secondary:hover {
+      background: #e2e8f0;
+    }
+
+    main {
+      flex: 1;
+      padding: 36px 0 48px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.45rem;
+      color: var(--navy);
+    }
+
+    .section-header span {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 5px;
+      background: var(--accent, var(--blue));
+    }
+
+    .card.math {
+      --accent: #2563eb;
+    }
+
+    .card.elec {
+      --accent: #0f766e;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1e40af;
+    }
+
+    .card.elec .tag {
+      background: #f0fdfa;
+      color: #115e59;
+    }
+
+    .card-num {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.25rem;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+
+    .card-sub {
+      margin: -6px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .card p {
+      margin: 0;
+      color: #334155;
+      font-size: 0.96rem;
+    }
+
+    .highlights {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    .card-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card.elec .btn-primary {
+      background: var(--teal);
+      box-shadow: 0 6px 16px rgba(15, 118, 110, 0.24);
+    }
+
+    .card.elec .btn-primary:hover {
+      background: #115e59;
+    }
+
+    .info-box {
+      margin-top: 32px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+    }
+
+    .info-box h2 {
+      margin: 0 0 8px;
+      font-size: 1.12rem;
+      color: var(--navy);
+    }
+
+    .info-box ul {
+      margin: 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 0.93rem;
+      display: grid;
+      gap: 4px;
+    }
+
+    footer {
+      border-top: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 18px 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    footer a {
+      color: var(--navy);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    footer a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge">Interactive eLearning Portal</div>
+      <h1>📚 Learning Hub 數位學習與互動教具資源庫</h1>
+      <p>收錄個人開發與設計的互動式數位教材與視覺化教學工具，開瀏覽器即可直接操作體驗，無需額外安裝軟體。</p>
+      <div class="hero-actions">
+        <a class="btn btn-outline-light" href="https://github.com/KaitoW2230/learning-hub" target="_blank" rel="noopener noreferrer">
+          檢視 GitHub 倉庫與完整說明 →
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="section-header">
+      <h2>互動教材列表</h2>
+      <span>目前收錄 2 套互動式數位教材</span>
+    </div>
+
+    <section class="grid" aria-label="互動教材列表">
+      <!-- 教材 01 -->
+      <article class="card math">
+        <div class="card-top">
+          <span class="tag">數學 ／ 微積分</span>
+          <span class="card-num">#01</span>
+        </div>
+        <h3>📐 微積分幾何維度演進</h3>
+        <p class="card-sub">Calculus Dimension Evolution</p>
+        <p>展現微積分從 0D（點位置）、1D（線段累積）、2D（黎曼和面積）到 3D（卡瓦列里切片體積）的幾何累積過程。</p>
+        <ul class="highlights">
+          <li>支援 4 種函數切換與 3 種黎曼和取樣方式</li>
+          <li>動態調整微元數 n，即時計算離散誤差與定積分真值</li>
+          <li>支援 3D 等角投影視角旋轉與誤差視覺化</li>
+        </ul>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="./calculus-dimension-evolution/">開始互動體驗 →</a>
+          <a class="btn btn-secondary" href="https://github.com/KaitoW2230/learning-hub/tree/main/calculus-dimension-evolution" target="_blank" rel="noopener noreferrer">教材說明</a>
+        </div>
+      </article>
+
+      <!-- 教材 02 -->
+      <article class="card elec">
+        <div class="card-top">
+          <span class="tag">電機機械 ／ 工業配電</span>
+          <span class="card-num">#02</span>
+        </div>
+        <h3>⚡ 電機機械與工業配電互動模擬實驗室</h3>
+        <p class="card-sub">Electrical Machinery Lab — 從發電廠到工廠馬達</p>
+        <p>涵蓋發電機併聯、三相與單相感應馬達起動運轉，以及工廠工業配電功率因數改善四大互動實驗室。</p>
+        <ul class="highlights">
+          <li>三相同步發電機併聯：相量圖、三燈全暗法與四項條件檢核</li>
+          <li>三相（DOL / Y-Δ / VFD）與單相感應機旋轉磁場、轉矩曲線</li>
+          <li>工業配電功因改善、電容補償試算與 38 詞條白話辭典</li>
+        </ul>
+        <div class="card-actions">
+          <a class="btn btn-primary" href="./electrical-machinery-lab/">開始互動體驗 →</a>
+          <a class="btn btn-secondary" href="https://github.com/KaitoW2230/learning-hub/tree/main/electrical-machinery-lab" target="_blank" rel="noopener noreferrer">教材說明</a>
+        </div>
+      </article>
+    </section>
+
+    <section class="info-box" aria-label="AI 協作開發聲明">
+      <h2>🤖 Human-in-the-Loop 人機協作開發聲明</h2>
+      <ul>
+        <li><strong>教學架構規劃、需求規格制定，以及程式碼調校與除錯修正</strong>：Kaito Wang</li>
+        <li><strong>程式碼開發與視覺化演算法協作</strong>：Google Gemini / Antigravity AI</li>
+        <li><strong>教材文件整理與資源庫整合協作</strong>：Codex</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>© 2026 KaitoW2230. All rights reserved.</span>
+      <a href="https://github.com/KaitoW2230/learning-hub" target="_blank" rel="noopener noreferrer">GitHub: KaitoW2230/learning-hub</a>
+    </div>
+  </footer>
+</body>
+</html>

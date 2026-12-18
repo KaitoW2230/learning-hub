@@ -1,0 +1,1836 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>從發電廠到工廠馬達 — 電機機械與工業配電互動模擬實驗室</title>
+<style>
+:root{font:16px/1.45 "Microsoft JhengHei","PingFang TC",system-ui,sans-serif;color:#182f44;background:#eef3f7;--navy:#142f46;--blue:#1459a3;--teal:#006b63;--muted:#41596d;--line:#ccd9e3}
+*{box-sizing:border-box}body{margin:0}button,select,input{font:inherit}button,select{cursor:pointer}button:disabled,select:disabled,input:disabled{cursor:default;opacity:.55}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a84f00;outline-offset:3px}button{color:var(--navy);background:#fff;border:1px solid #9db3c5;border-radius:7px;padding:7px 10px;font-weight:700}button:hover:not(:disabled){background:#e7f2fb}button.primary{background:var(--blue);color:#fff;border-color:var(--blue)}button.primary:hover:not(:disabled){background:#0b437d}
+[hidden]{display:none!important}.shell{max-width:1560px;margin:auto;padding:12px 20px 14px}.mast{display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:5px solid var(--navy);padding:9px 2px 8px}.mast p{font-weight:700;color:var(--muted);margin:0;white-space:nowrap}.mast h1{font-size:clamp(22px,2.35vw,34px);margin:0;line-height:1.26;letter-spacing:-.025em}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:4px;background:#dfe9f0;border:1px solid var(--line);border-radius:9px}.tabs button{text-align:left;border:0;background:transparent;font-size:17px;padding:7px 12px}.tabs [aria-selected=true],.tabs [aria-selected=true]:hover:not(:disabled){color:#fff;background:var(--navy)}.tabnum{font-family:system-ui,sans-serif;font-size:.8em;margin-right:.55em;font-weight:800}
+.sectionhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:10px 0 7px}.sectionhead h2{font-size:24px;line-height:1.25;margin:0}.sectionhead span{color:var(--muted);font-weight:700;text-align:right}.layout{display:grid;grid-template-columns:minmax(0,1.09fr) minmax(0,.91fr);gap:12px;align-items:start}.stack{display:grid;gap:8px;min-width:0}.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 13px;min-width:0}.card h3,.notice h3{font-size:18px;margin:0;line-height:1.28}.cardhead{display:flex;align-items:center;justify-content:space-between;gap:6px}.note{font-size:15px;color:var(--muted);margin:4px 0 0}.notice{border:1px solid #d9a31b;border-left:6px solid #c28100;background:#fff1bf;color:#3f2b00;border-radius:8px;padding:8px 11px}.notice p{margin:4px 0 0}.danger{background:#fff0eb;color:#671b17;border-color:#be3429}.success{background:#e5f6eb;color:#125836;border-color:#258056}.info{background:#e7f2fb;color:#173e5d;border-color:#4986b4}.danger ul{margin:4px 0;padding-left:22px}.notice:focus{outline:2px solid currentColor;outline-offset:2px}
+.controls{display:grid;gap:6px}.field{display:grid;gap:1px}.field label{display:flex;justify-content:space-between;gap:10px;font-weight:750}.field output{color:var(--blue);font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}input[type=range]{width:100%;margin:0;min-height:21px;accent-color:var(--blue)}select{width:100%;border:1px solid #9db3c5;background:#f7fafc;border-radius:6px;padding:3px 7px;color:var(--navy)}.actions{display:grid;grid-template-columns:1fr 1fr;gap:6px}.sync-actions{grid-template-columns:1.45fr 1fr}.sync-actions button{font-size:17px}.split{display:grid;grid-template-columns:1.7fr 1fr;gap:10px}.meters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.meter{background:#edf4f9;border-radius:6px;padding:4px 8px;color:var(--muted);font-size:15px}.meter strong{display:block;color:var(--navy);font-size:21px;font-variant-numeric:tabular-nums;line-height:1.22}.meter small{font-size:14px}.readout{font-weight:750;margin:4px 0 0}
+canvas{display:block;width:100%;--canvas-h:184px;height:var(--canvas-h)}#syncCanvas{--canvas-h:174px}#motorCanvas{--canvas-h:167px}#torqueCanvas{--canvas-h:173px}#powerCanvas{--canvas-h:244px}#barCanvas{--canvas-h:132px}
+.lamps{display:flex;justify-content:center;gap:clamp(15px,5vw,65px);text-align:center;font-weight:800;margin:7px 0 3px}.lamp{display:block;width:33px;height:33px;border-radius:50%;border:2px solid #716448;margin:auto;background:#302a1e}.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));list-style:none;padding:0;margin:7px 0 0;gap:6px}.checks li{padding:5px 8px;border-radius:6px;background:#fbe8e7;color:#8b241e;font-weight:750}.checks .pass{background:#e3f4ea;color:#135e39}.checks span{display:block;font-weight:600;font-variant-numeric:tabular-nums}
+.pf-actions{grid-template-columns:1.35fr 1fr}.pf-actions button{font-size:15px}.danger ul{display:grid;grid-template-columns:1fr 1fr;column-gap:12px;font-size:15px}
+@media(min-width:921px) and (max-height:779px){.shell{padding-top:8px}.mast{padding:6px 2px}.sectionhead{margin:8px 0 6px}.card{padding:8px 11px}.stack{gap:6px}.controls{gap:4px}.notice{font-size:15px}.checks li{padding:3px 7px}#syncCanvas{--canvas-h:162px}}
+@media(min-width:1000px) and (min-height:780px){.shell{padding-top:17px}.mast{padding:14px 2px}.sectionhead{margin:16px 0 10px}.stack{gap:10px}.card{padding:13px 15px}#syncCanvas{--canvas-h:clamp(185px,25vh,280px)}#motorCanvas,#torqueCanvas{--canvas-h:clamp(186px,25vh,290px)}#powerCanvas{--canvas-h:clamp(260px,35vh,375px)}#barCanvas{--canvas-h:clamp(135px,18vh,180px)}}
+@media(max-width:920px){.mast{flex-wrap:wrap;gap:3px}.layout{grid-template-columns:1fr}.sectionhead{align-items:flex-start}.shell{padding:9px 12px}.tabs button{font-size:15px;padding:6px}.tabnum{display:block}.card,.notice{padding:8px 10px}}
+@media(max-width:460px){.sectionhead{display:block}.sectionhead h2{font-size:21px}.sectionhead span{font-size:14px}.actions{grid-template-columns:1fr}.split{grid-template-columns:1fr}.checks li{font-size:14px}}
+
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.choices button,.single-actions button{padding:4px 6px;font-size:15px}
+.choices [aria-pressed=true],.choices [aria-pressed=true]:hover:not(:disabled){color:white;background:var(--blue)}
+.supply,.single-meters{grid-template-columns:repeat(3,minmax(0,1fr))}
+.single-actions{display:flex;flex-wrap:wrap;gap:5px}
+.single-status{margin:1px 0;font-weight:750;color:var(--blue)}
+.single-status.stalled{color:#931721;background:#fff0eb}
+.single-note{font-size:14px;margin:0;color:var(--muted)}
+.single-warning{border-left-color:#b72332}
+#singleField{--canvas-h:155px}#singleTorque{--canvas-h:221px}
+#power .meter strong{font-size:clamp(16px,1.55vw,21px)}
+@media(min-width:921px) and (max-height:779px){
+  #powerCanvas{--canvas-h:201px}#barCanvas{--canvas-h:119px}
+  #power .controls{gap:3px}#power .note{margin-top:1px}
+}
+@media(min-width:1000px) and (min-height:780px){
+  #singleField{--canvas-h:clamp(170px,25vh,262px)}#singleTorque{--canvas-h:clamp(230px,31vh,326px)}
+}
+@media(max-width:460px){.tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mast-tools{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.mast-tools button{white-space:nowrap}
+.impact-card{margin:0 0 8px;padding:6px 11px;background:#EFF6FF;color:#123450;border:1px solid #bcd6eb;border-left:6px solid #0284C7;border-radius:8px;font-size:15px;line-height:1.35}
+.impact-card h3,.impact-card p{margin:0}
+.impact-card h3{font-size:16px}
+.impact-state{font-weight:750}
+.sop-guide{grid-column:1/-1;margin:0;padding:7px 12px;background:#F0FDF4;color:#14532D;border:1px solid #bbf7d0;border-left:6px solid #16A34A;border-radius:8px;font-size:14px;line-height:1.45}
+.sop-guide h3,.sop-guide p{margin:0}
+.sop-guide h3{font-size:15px;margin-bottom:2px}
+.teach-guide{grid-column:1/-1;margin:0;padding:10px 14px;background:#ffffff;color:#1e293b;border:1px solid #cbd5e1;border-left:6px solid #4338ca;border-radius:8px;font-size:14px;line-height:1.55}
+.teach-guide h3{margin:0 0 6px;font-size:15.5px;color:#1e3a8a}
+.teach-cols{display:grid;grid-template-columns:1.15fr 1fr;gap:14px}
+.teach-col h4{margin:0 0 4px;font-size:14px;color:#0f2942}
+.teach-col ul,.teach-col ol{margin:0;padding-left:18px;display:grid;gap:4px}
+@media(max-width:860px){.teach-cols{grid-template-columns:1fr}}
+.glossary{width:min(820px,calc(100% - 24px));max-height:calc(100dvh - 24px);padding:0;border:1px solid #9db3c5;border-radius:12px;color:#182f44;background:#fff;box-shadow:0 16px 56px #0e233d59;overflow:hidden}
+.glossary::backdrop{background:#102b42b3}
+.glossary-panel{display:flex;flex-direction:column;max-height:calc(100dvh - 26px)}
+.glossary-header{padding:14px 18px;background:#eff6ff;border-bottom:1px solid var(--line)}
+.glossary-titlebar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.glossary-titlebar h2{margin:0;font-size:23px}
+.glossary-search{width:100%;margin:3px 0 8px;padding:7px 10px;background:#fff;color:var(--navy);border:1px solid #809db4;border-radius:6px}
+.glossary-filters{display:flex;flex-wrap:wrap;gap:6px}
+.glossary-filters button{padding:4px 9px}
+.glossary-filters [aria-pressed=true],.glossary-filters [aria-pressed=true]:hover{background:var(--navy);color:white}
+.glossary-count{margin:7px 0 0;color:var(--muted)}
+.glossary-list{overflow:auto;padding:0 18px;min-height:0;overscroll-behavior:contain}
+.glossary-entry{padding:12px 0;border-bottom:1px solid var(--line)}
+.glossary-entry:last-child{border-bottom:0}
+.glossary-entry h3{margin:0 0 4px;font-size:18px;color:#123450}
+.glossary-entry p{margin:3px 0}
+@media(min-width:921px) and (max-height:779px){
+  .shell{padding-block:6px 8px}
+  .mast{padding-block:4px}
+  .tabs button{padding-block:5px}
+  .sectionhead{margin-block:5px}
+  .impact-card{padding-block:5px;margin-bottom:6px}
+  .card{padding-block:6px}
+  .controls{gap:3px;line-height:1.3}
+  .controls .readout,.controls .note{margin-top:1px}
+  .controls .meter{padding-block:3px}
+  .controls input[type=range]{min-height:19px}
+  .notice{padding-block:6px;line-height:1.35}
+  .notice p{margin-top:3px}
+  #syncCanvas{--canvas-h:139px}
+  #motorCanvas{--canvas-h:150px}#torqueCanvas{--canvas-h:157px}
+  #singleField{--canvas-h:128px}#singleTorque{--canvas-h:190px}
+  #powerCanvas{--canvas-h:184px}#barCanvas{--canvas-h:109px}
+  .pf-actions button{padding-block:5px}
+}
+
+
+/* Shared instrument surfaces and readouts */
+:root{--line:#c2d3e0;background:#eaf1f6}
+.shell{max-width:1624px}
+.layout,.stack{gap:8px}
+.card{box-shadow:0 2px 5px #173e5d0d}
+.card > h3,.cardhead{margin-bottom:5px}
+canvas{min-width:0;background:#f3f7fb;border-radius:8px}
+.formula-token{white-space:nowrap}
+.sectionhead h2 .formula-token{color:inherit;font:inherit}
+.field,.field label,.meter,.finance-tile{min-width:0}
+.field label{flex-wrap:wrap;gap:1px 8px}
+.sync-actions,.pf-actions{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.lab-surface{display:grid;gap:8px;align-items:stretch}
+.sync-instruments{grid-template-columns:minmax(0,1fr) minmax(0,.8fr)}
+.motor-instruments{grid-template-columns:minmax(0,1fr) minmax(0,.78fr)}
+.single-instruments{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)}
+.power-instruments{grid-template-columns:minmax(0,1fr) minmax(0,.62fr)}
+.device-side{min-width:0;display:grid;gap:4px;align-content:center;padding:8px 10px;background:#edf4fa;border:1px solid #d1dfeb;border-radius:8px;font-size:14px;line-height:1.3}
+.device-side p,.device-side dl{margin:0}
+.device-side small{font-size:13px;color:var(--muted)}
+.key-row{display:flex;gap:5px 12px;flex-wrap:wrap;align-items:center}
+.key-item{display:inline-flex;gap:5px;align-items:center}
+.key-item::before{content:"";width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:currentColor}
+.phase-a{color:#1459a3}.phase-b{color:#9b4908}.phase-c{color:#67369d}.field-key{color:#006b63}.rotor-key{color:#a21f31}
+.state{font-weight:750;color:#16643d}
+.state[data-state=warn]{color:#944900}.state[data-state=alarm]{color:#a21f31}
+.trace-list{display:grid;gap:3px;font-size:13px;color:var(--muted);line-height:1.3}
+.trace-list p{margin:0}
+.instrument-track{height:7px;border-radius:99px;background:#d7e3ec;overflow:hidden}
+.instrument-fill{display:block;width:0;height:100%;border-radius:inherit;background:#21814e}
+.instrument-fill[data-state=warn]{background:#c06916}
+.instrument-fill[data-state=alarm]{background:#c02c41}
+.breaker-box{background:#eaf2f8;border:1px solid #cadbe8;border-radius:8px;padding:6px 8px;display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+.breaker-box p{margin:0;font-size:13px}
+.breaker-box strong{font-size:15px}
+#breakerCanvas{background:transparent;--canvas-h:72px;align-self:center}
+.sync-meta{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:5px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.zone-key,.curve-key{display:flex;gap:4px 12px;flex-wrap:wrap;font-size:13px;line-height:1.3;margin:4px 0;color:var(--muted)}
+.zone-key span{border-radius:4px;padding:2px 6px;border:1px solid}
+.zone-key .safe{background:#e6f6ee;color:#195b40;border-color:#bedfce}
+.zone-key .warm{background:#fff3df;color:#804100;border-color:#ebd1a8}
+.zone-key .hot{background:#fcebef;color:#8b2335;border-color:#ecc0c9}
+.curve-key strong{color:var(--navy);font-variant-numeric:tabular-nums}
+.current-panel{padding:6px 8px;background:#f2f7fb;border:1px solid #d4e1eb;border-radius:8px}
+.current-panel h3{font-size:15px;margin:0 0 4px}
+.current-row{display:grid;grid-template-columns:minmax(6em,auto) minmax(30px,1fr) 4.6em;gap:7px;align-items:center;font-size:13px;line-height:1.65}
+.current-row strong{text-align:right;font-variant-numeric:tabular-nums}
+.current-scale{margin:1px 0 0;color:var(--muted);font-size:12px}
+#singleMachine{--canvas-h:164px}
+.single-visual-key{font-size:13px;color:var(--muted);margin:4px 0}
+.power-numbers{display:grid;gap:5px;align-content:center;font-variant-numeric:tabular-nums}
+.power-numbers div{display:grid;grid-template-columns:auto 1fr;gap:4px}
+.power-numbers dd{margin:0;text-align:right}
+.power-numbers .before{color:#1459a3}.power-numbers .after{color:#006b63}
+.power-angle{font-size:13px;color:var(--muted);margin:4px 0 0}
+#tariff{grid-column:1/-1}
+.finance{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.finance-tile{background:#edf4fa;border:1px solid #d3e1eb;border-radius:8px;padding:6px 9px;font-size:13px;line-height:1.35}
+.finance-tile h4{margin:0;font-size:14px;color:var(--navy)}
+.finance-tile strong{display:block;margin:3px 0;font-size:clamp(16px,1.5vw,22px);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.finance-tile small{display:block;color:var(--muted);font-size:13px}
+.finance-note{font-size:13px;color:var(--muted);margin:5px 0 0}
+.layout-warning{grid-column:1/-1}
+#syncCanvas{--canvas-h:156px}
+#motorCanvas,#singleField,#singleMachine{--canvas-h:164px}
+#torqueCanvas{--canvas-h:152px}
+#powerCanvas{--canvas-h:181px}
+#barCanvas{--canvas-h:118px}
+@media(min-width:921px){
+  .sync-visuals{grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr)}
+  .sync-visuals > :first-child{grid-column:1/-1}
+}
+@media(min-width:1000px) and (min-height:780px){
+  .layout,.stack{gap:10px}
+  #syncCanvas{--canvas-h:clamp(170px,22vh,240px)}
+  #motorCanvas,#singleField,#singleMachine{--canvas-h:clamp(178px,22vh,250px)}
+  #torqueCanvas,#powerCanvas{--canvas-h:clamp(180px,23vh,250px)}
+  #barCanvas{--canvas-h:128px}
+  #breakerCanvas{--canvas-h:96px}
+}
+@media(max-width:500px){
+  .shell{padding-inline:9px}
+  .motor-instruments,.single-instruments,.power-instruments{grid-template-columns:minmax(0,1fr)}
+  .device-side{padding:6px 8px}
+  .power-numbers{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finance{grid-template-columns:minmax(0,1fr)}
+  .choices button,.single-actions button{font-size:14px}
+  .single-meters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:370px){
+  .sync-actions,.danger ul{grid-template-columns:minmax(0,1fr)}
+  .glossary-titlebar h2{font-size:19px}
+}
+
+.page-intro{margin:0 0 8px;color:#24466a;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+.field-hint{display:block;color:#40566c;font-size:.8125rem;line-height:1.4;margin:2px 0;overflow-wrap:anywhere}
+.teach-cols{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+.teach-col{min-width:0;overflow-wrap:anywhere}
+.teach-diagram{margin:10px 0 0}
+.teach-diagram svg{display:block;width:100%;height:auto;max-width:420px;border:1px solid #cbd5e1;border-radius:6px;background:#f8fafc;color:#1e293b}
+.teach-diagram figcaption{margin-top:4px;color:#40566c}
+@media(max-width:860px){.teach-cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="mast">
+    <h1>從發電廠到工廠馬達 — 電機機械與工業配電互動模擬實驗室</h1>
+    <div class="mast-tools">
+      <p>台灣電力系統 · 60 Hz · v1.2</p>
+      <button type="button" id="glossary-open" class="primary" aria-haspopup="dialog" aria-controls="glossary">📖 名詞白話辭典（38 詞條）</button>
+    </div>
+  </header>
+  <nav class="tabs" role="tablist" aria-label="實驗分頁">
+    <button type="button" id="tab-sync" role="tab" aria-selected="true" aria-controls="sync">1. 三相同步發電機併聯</button>
+    <button type="button" id="tab-motor" role="tab" aria-selected="false" aria-controls="motor" tabindex="-1">2. 三相感應機與變頻（VFD）</button>
+    <button type="button" id="tab-single" role="tab" aria-selected="false" aria-controls="single" tabindex="-1">3. 單相感應機與起動方式</button>
+    <button type="button" id="tab-power" role="tab" aria-selected="false" aria-controls="power" tabindex="-1">4. 工業配電功因改善（3Φ / 1Φ）</button>
+  </nav>
+  <section id="sync" role="tabpanel" aria-labelledby="tab-sync">
+    <div class="sectionhead"><h2>三相同步發電機併聯模擬器</h2><span>電網基準 100% ／ 60.00 Hz</span></div>
+    <p class="page-intro"><strong>🎯 這一頁在學什麼？（10 秒抓重點）</strong> 發電機的推力大小、節奏、位置和三相順序要怎樣對上電網，才能接在一起？</p>
+    <aside class="impact-card" aria-labelledby="sync-impact-title">
+      <h3 id="sync-impact-title">🔍 這樣操作在真實現場會造成什麼影響？</h3>
+      <p id="sync-impact-state" class="impact-state"></p>
+      <p id="sync-impact-effect"></p>
+    </aside>
+    <div class="layout">
+      <div class="stack sync-visuals">
+        <div class="card">
+          <h3>同步指示表｜旋轉相量</h3>
+          <div class="lab-surface sync-instruments">
+            <canvas id="syncCanvas" role="img" aria-label="電網相量固定朝上，發電機相量依頻差旋轉。綠色扇形為相角差 ±10° 的範圍。">旋轉相量</canvas>
+            <div class="breaker-box">
+              <p><strong>併聯斷路器</strong></p>
+              <canvas id="breakerCanvas" aria-hidden="true"></canvas>
+              <p id="breaker-state" class="state"></p>
+              <p id="breaker-window"></p>
+            </div>
+          </div>
+          <div class="sync-meta"><span class="phase-a">━ 電網相量</span><span class="field-key">━ 發電機指針</span><strong id="sync-phase-readout"></strong><span>相角在 ±10° 內，且四條件皆達標才合閘。</span></div>
+        </div>
+        <div class="card">
+          <h3>三燈法｜全暗法</h3>
+          <div class="lamps" aria-hidden="true">
+            <div><i class="lamp"></i>L1</div><div><i class="lamp"></i>L2</div><div><i class="lamp"></i>L3</div>
+          </div>
+          <p class="note" id="lamp-note">正相序三燈同明同暗。電壓一致且同相時全暗。</p>
+        </div>
+        <div class="card">
+          <h3>併聯四條件</h3>
+          <ul class="checks" id="checks">
+            <li>① 電壓差<span></span></li><li>② 頻率差<span></span></li>
+            <li>③ 相位差<span></span></li><li>④ 相序<span></span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card controls">
+          <h3>待併發電機設定</h3>
+          <div class="field"><label for="gen-volts"><span>發電機電壓 V<sub>G</sub></span><output id="gen-volts-out"></output></label><small class="field-hint" id="gen-volts-hint">V<sub>G</sub> 是發電機推電的力道，像水壓。調到接近電網的 100%。</small><input id="gen-volts" aria-describedby="gen-volts-hint" type="range" min="85" max="115" step="1" value="108"></div>
+          <div class="field"><label for="gen-freq"><span>發電機頻率 f<sub>G</sub></span><output id="gen-freq-out"></output></label><small class="field-hint" id="gen-freq-hint">f<sub>G</sub> 是發電機的節拍。越接近電網的 60 Hz，綠針追過藍針就越慢。</small><input id="gen-freq" aria-describedby="gen-freq-hint" type="range" min="58.5" max="61.5" step="0.05" value="60.4"></div>
+          <div class="field"><label for="gen-seq">相序</label><small class="field-hint" id="gen-seq-hint">三相輪流到最高點的順序，要和電網相同。</small><select id="gen-seq" aria-describedby="gen-seq-hint"><option value="same">正相序 R-S-T</option><option value="reverse">反相序 R-T-S</option></select></div>
+          <div class="actions"><button type="button" id="auto-sync">自動微調至安全範圍</button><button type="button" id="practice">手動練習（隨機偏離）</button></div>
+          <div class="actions sync-actions"><button type="button" class="primary" id="close">⚡ 合閘併聯（投入斷路器）</button><button type="button" id="reset">🔄 系統復歸（Reset）</button></div>
+          <p class="readout" id="breaker">斷路器｜開路</p>
+        </div>
+        <div class="notice info" id="sync-guide">
+          <h3>合閘前先核對相序</h3><p>先調整電壓與頻率，再觀察同步表。待四項檢查同時達標時合閘。</p>
+        </div>
+        <div class="notice" id="sync-result" role="region" aria-labelledby="sync-result-title" tabindex="-1" hidden>
+          <h3 id="sync-result-title"></h3><ul id="violations"></ul><p id="impact"></p>
+          <p id="recovery"></p>
+        </div>
+      </div>
+      <aside class="notice layout-warning"><h3>⚠️ 備用發電機與 ATS</h3><p>單相小型備用發電機接入建物配線時，須由合格人員設置 ATS 隔離市電，禁止反送電（Backfeed）。</p></aside>
+      <aside class="sop-guide">
+        <h3>📋 正常標準作業指引（升速建壓 → 同期合閘 → 併網帶載）</h3>
+        <p><strong>① 起動升速</strong>：啟動原動機帶動發電機升速至接近 <strong>60 Hz</strong> → <strong>② 建立電壓</strong>：調整直流激磁電流，使發電機電壓 V<sub>G</sub> 與電網一致（±5% 內）→ <strong>③ 核對相序</strong>：確認正相序（R-S-T），全暗法三燈應「同步明暗」而非輪流閃爍 → <strong>④ 同期合閘</strong>：微調頻率讓三燈緩慢閃爍，待三燈全暗、相角差 Δθ ≈ 0° 時投入斷路器併網 → <strong>⑤ 正常帶載與解聯</strong>：加大原動機出力分擔實功 P、調激磁分擔無功 Q；解聯前先逐步卸載至接近零再切斷路器。</p>
+      </aside>
+      <section class="teach-guide" aria-label="同步併聯詳細解說">
+        <h3>📚 本頁看圖重點與白話教學解說</h3>
+        <div class="teach-cols">
+          <div class="teach-col">
+            <h4>🖼️ 畫面上每個符號代表什麼？</h4>
+            <ul>
+              <li><strong>先對齊四件事</strong><br>把兩組跳繩的節拍想成電網和發電機。電壓 V 像水壓，是推電的力道，兩邊大小要接近。頻率 f 是電壓每秒完成幾次來回，台灣電網用 60 Hz，也就是每秒 60 拍。相位角比的是現在走到哪一拍，相序比的是 R、S、T 誰先到波峰。現場要四項一起核對。</li>
+              <li><strong>同步表看的是兩邊差幾拍</strong><br>藍針固定在 0° 代表電網，綠針的位置代表發電機此刻比電網早或晚多少。頻率差越大，綠針轉得越快。兩邊同頻時，綠針會停在當時的角度。±10° 是本教具的相角窗，還要同時看其他三張條件卡。</li>
+              <li><strong>三顆燈各量一對同名相</strong><br>L1、L2、L3 分別跨接在 R、S、T 的斷路器兩側。像用三把尺量三組高度差，壓差大燈就亮，壓差小燈就暗。相序相同時通常一起明暗，兩邊電壓大小和時間都對上時三燈同暗。相序反了且有頻差時，三燈會輪流亮。同頻時亮度固定，仍無法三燈同暗。</li>
+              <li><strong>斷路器是把兩套線路接在一起的開關</strong><br>沒對齊就硬接時，兩邊的電壓差會推動很大的電流，發電機軸也可能瞬間受到猛扭。畫面用電弧和跳脫呈現這種衝擊，現場會看到保護裝置動作。</li>
+            </ul>
+          </div>
+          <div class="teach-col">
+            <h4>🧪 建議課堂互動操作 1-2-3</h4>
+            <ol>
+              <li><strong>從預設值試一次誤併聯</strong><br>預設推電力道 108%、頻率 60.40 Hz。按「合閘併聯」，看哪幾項未達標，再對照電弧、跳脫和 LOTO 上鎖掛牌提示。</li>
+              <li><strong>先看相序錯誤會怎樣</strong><br>按「系統復歸」，保留 60.40 Hz 的頻差，改成反相序 R-T-S。三對同名相各自在不同時刻接近，燈便像跑馬燈輪流亮。</li>
+              <li><strong>把四個條件一起對上</strong><br>切回正相序，按「自動微調至安全範圍」，確認四卡全綠、三燈暗、綠針在窗內，再合閘。看斷路器閉合後的狀態。</li>
+            </ol>
+            <h4 style="margin-top:8px">🔌 三燈法（全暗法）接線電路示意圖</h4>
+            <svg viewBox="0 0 420 191" width="100%" style="max-width:420px;display:block;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;margin-top:4px" role="img" aria-label="三燈全暗法。L1、L2、L3 各自並聯在 R、S、T 同名相的斷路器接點兩端。">
+            <rect x="6" y="12" width="68" height="164" rx="6" fill="#e0f2fe" stroke="#0284c7"/>
+            <rect x="346" y="12" width="68" height="164" rx="6" fill="#dcfce7" stroke="#16a34a"/>
+            <g text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">
+              <text x="40" y="91">電網</text><text x="40" y="113">60 Hz</text>
+              <text x="380" y="91">待併</text><text x="380" y="113">發電機</text>
+            </g>
+            <path d="M210 24V131" fill="none" stroke="#64748b" stroke-dasharray="3 4"/>
+            <g stroke="#b91c1c" stroke-width="2" fill="none">
+              <path d="M74 25H187 M233 25H346 M117 25V53H199 M221 53H303V25"/>
+              <path d="M187 25L226 13"/>
+            </g>
+            <g fill="#b91c1c"><circle cx="117" cy="25" r="3"/><circle cx="303" cy="25" r="3"/>
+              <circle cx="187" cy="25" r="3"/><circle cx="233" cy="25" r="3"/></g>
+            <circle cx="210" cy="53" r="11" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/>
+            <path d="M203 46l14 14 m0 -14l-14 14" fill="none" stroke="#92400e"/>
+            <g font-size="12" font-weight="700" fill="#334155"><text x="82" y="20">R</text>
+              <text x="324" y="20">R′</text><text x="232" y="48">L1</text></g>
+            <g stroke="#92400e" stroke-width="2" fill="none">
+              <path d="M74 80H187 M233 80H346 M117 80V108H199 M221 108H303V80"/>
+              <path d="M187 80L226 68"/>
+            </g>
+            <g fill="#92400e"><circle cx="117" cy="80" r="3"/><circle cx="303" cy="80" r="3"/>
+              <circle cx="187" cy="80" r="3"/><circle cx="233" cy="80" r="3"/></g>
+            <circle cx="210" cy="108" r="11" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/>
+            <path d="M203 101l14 14 m0 -14l-14 14" fill="none" stroke="#92400e"/>
+            <g font-size="12" font-weight="700" fill="#334155"><text x="82" y="75">S</text>
+              <text x="324" y="75">S′</text><text x="232" y="103">L2</text></g>
+            <g stroke="#1d4ed8" stroke-width="2" fill="none">
+              <path d="M74 135H187 M233 135H346 M117 135V163H199 M221 163H303V135"/>
+              <path d="M187 135L226 123"/>
+            </g>
+            <g fill="#1d4ed8"><circle cx="117" cy="135" r="3"/><circle cx="303" cy="135" r="3"/>
+              <circle cx="187" cy="135" r="3"/><circle cx="233" cy="135" r="3"/></g>
+            <circle cx="210" cy="163" r="11" fill="#fef08a" stroke="#92400e" stroke-width="1.5"/>
+            <path d="M203 156l14 14 m0 -14l-14 14" fill="none" stroke="#92400e"/>
+            <g font-size="12" font-weight="700" fill="#334155"><text x="82" y="130">T</text>
+              <text x="324" y="130">T′</text><text x="232" y="158">L3</text></g>
+            <text x="210" y="181" text-anchor="middle" font-size="12" fill="#334155">三極斷路器保持開路</text>
+            </svg>
+            <p class=\"field-hint\">全暗法讓三顆燈分別跨接 R／R′、S／S′、T／T′ 的斷路器接點。三對線的電壓差都接近零時，三燈同暗。二明一滅法則改成 S 接 T′、T 接 S′。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section id="motor" role="tabpanel" aria-labelledby="tab-motor" hidden>
+    <div class="sectionhead"><h2>三相感應電動機：旋轉磁場、VFD 與 <span class="formula-token">T–s</span> 曲線</h2><span>恆 V/f · 額定轉矩基準 100%</span></div>
+    <p class="page-intro"><strong>🎯 這一頁在學什麼？（10 秒抓重點）</strong> 看綠箭頭怎麼帶動紅色轉軸，以及負載加重時馬達何時會變慢或卡住。</p>
+    <aside class="impact-card" aria-labelledby="motor-impact-title">
+      <h3 id="motor-impact-title">🔍 這樣操作在真實現場會造成什麼影響？</h3>
+      <p id="motor-impact-state" class="impact-state"></p>
+      <p id="motor-impact-effect"></p>
+    </aside>
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <div class="cardhead"><h3>三相定子與鼠籠轉子</h3><button type="button" id="pause" aria-pressed="false">暫停動畫</button></div>
+          <div class="lab-surface motor-instruments">
+            <canvas id="motorCanvas" role="img" aria-label="三相定子、合成旋轉磁場與鼠籠轉子">定子旋轉磁場及轉子</canvas>
+            <div class="device-side">
+              <p class="key-row" aria-label="ABC 三相銅線繞組"><span class="key-item phase-a">A 相</span><span class="key-item phase-b">B 相</span><span class="key-item phase-c">C 相</span></p>
+              <p class="field-key">→ 合成旋轉磁場 nₛ</p>
+              <p class="rotor-key">━ 鼠籠轉子與鋼軸 nᵣ</p>
+              <small>24 片散熱鰭片 · 12 根鋁導條 · 慢放 ×1/120</small>
+              <p><strong>機殼溫升狀態</strong> <span id="motor-heat" class="state"></span></p>
+              <div class="instrument-track" aria-hidden="true"><i id="heat-fill" class="instrument-fill"></i></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>T–s 轉矩特性｜起動與運轉</h3>
+          <canvas id="torqueCanvas" role="img" aria-label="轉矩與轉差曲線、負載線和工作點">轉矩特性、負載線及工作點</canvas>
+          <div class="zone-key" aria-label="轉矩區帶"><span class="safe">正常安全 0–100%</span><span class="warm" id="overload-band"></span><span class="hot" id="pullout-band"></span></div>
+          <div class="curve-key"><span class="phase-a">━ 運轉</span><span class="field-key" id="torque-start-key">┄ 起動</span><span class="phase-b">┄ 負載</span><span class="rotor-key">● 工作點</span><strong id="torque-readout"></strong></div>
+          <p class="note" id="torque-note"></p>
+          <p class="note">n<sub>s</sub> = 120f/P　·　n<sub>r</sub> = n<sub>s</sub>(1 − s)　·　f<sub>2</sub> = sf<br><small>頻率 f 越高，磁場轉速 n<sub>s</sub> 越快，磁極 P 越多則越慢。s 是軸落後的比例，從磁場轉速扣掉這一份就是軸速 n<sub>r</sub>。落後越多，轉子電流的節拍 f<sub>2</sub> 越快。</small></p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card controls">
+          <h3>電源與起動設定</h3>
+          <div class="split">
+            <div class="field"><label for="motor-freq">電源頻率 f <output id="motor-freq-out"></output></label><small class="field-hint" id="motor-freq-hint">f 是每秒幾拍。頻率越低，綠箭頭帶著轉軸轉得越慢。此旋鈕模擬可調電源，固定頻率市電無法用 DOL 或 Y-Δ 調速。</small><input id="motor-freq" aria-describedby="motor-freq-hint" type="range" min="15" max="60" step="1" value="60"></div>
+            <div class="field"><label for="poles">極數 P</label><small class="field-hint" id="poles-hint">P 是磁極個數。同一頻率下，磁極對數越多，轉得越慢。</small><select id="poles" aria-describedby="poles-hint"><option>2</option><option selected>4</option><option>6</option><option>8</option></select></div>
+          </div>
+          <div class="field"><label for="load">負載轉矩（額定 100%） <output id="load-out"></output></label><small class="field-hint" id="load-hint">拉的東西越重，軸越難轉。100% 就是這台示範馬達的正常滿載。</small><input id="load" aria-describedby="load-hint" type="range" min="0" max="290" step="1" value="65"></div>
+          <div class="field"><label for="start-mode">起動方式</label><small class="field-hint" id="start-mode-hint">全壓像一開始就用力推，Y-Δ 先輕推，變頻器從慢拍漸漸加速。</small><select id="start-mode" aria-describedby="start-mode-hint"><option value="dol">直接全壓起動（DOL）</option><option value="star">Y-Δ 降壓起動</option><option value="vfd">變頻器（VFD）柔順起動</option></select></div>
+          <div class="field"><label>電源相序與轉向（對調任兩相即反轉）</label><small class="field-hint">交換 V、W 兩相會讓磁場倒著轉，轉軸也跟著反向。</small>
+            <div class="choices" role="group" aria-label="三相馬達正反轉相序">
+              <button type="button" id="motor-fwd" aria-pressed="true">↻ 正轉（U-V-W）</button>
+              <button type="button" id="motor-rev" aria-pressed="false">↺ 反轉（對調 U-W-V）</button>
+            </div>
+          </div>
+          <div class="meters">
+            <div class="meter">同步轉速 n<sub>s</sub><strong id="ns"></strong></div><div class="meter">轉子轉速 n<sub>r</sub><strong id="nr"></strong></div>
+            <div class="meter">轉差率 s<strong id="slip"></strong></div><div class="meter">運轉電流（額定 30 A）<strong id="run-current"></strong><small id="run-current-status"></small></div>
+          </div>
+          <div class="current-panel">
+            <h3>電流對比｜15 kW / 380 V 示範機</h3>
+            <div class="current-row"><span>額定上限</span><div class="instrument-track" aria-hidden="true"><i id="rated-fill" class="instrument-fill"></i></div><strong>30 A</strong></div>
+            <div class="current-row"><span>目前運轉</span><div class="instrument-track" aria-hidden="true"><i id="run-fill" class="instrument-fill"></i></div><strong id="run-amp"></strong></div>
+            <div class="current-row"><span>起動瞬間</span><div class="instrument-track" aria-hidden="true"><i id="start-fill" class="instrument-fill" data-state="alarm"></i></div><strong id="start-amp"></strong></div>
+            <p class="current-scale">共用尺度 0–200 A · 綠正常／橘超載／紅堵轉或起動衝擊</p>
+          </div>
+          <p class="note" id="start-current"></p><p class="note" id="voltage-drop"></p>
+        </div>
+      </div>
+      <aside class="notice layout-warning">
+        <h3>⚠️ 變頻器（VFD）維護工安鐵則</h3>
+        <p>斷電後直流匯流排電容仍可能殘留數百伏特。隔離上鎖掛牌後，依機型手冊等待放電、確認放電指示燈熄滅，並以合適電表在指定測點確認電壓歸零才可作業。確認欠相保護有效並裝妥旋轉軸護罩，防止捲夾。</p>
+      </aside>
+      <aside class="sop-guide">
+        <h3>📋 正常標準作業指引（啟動 → 切換正常運轉 → 停機）</h3>
+        <p><strong>① 送電前</strong>：確認機械無卡阻、護罩完整、點動確認正轉向 → <strong>② 起動階段</strong>：小馬達可直接全壓（DOL）；<strong>Y-Δ 先以 Y 接降壓輕載起動，待轉速升至約 75–85%（計時約 5–10 秒）再自動切換至 Δ 接進入正常全壓運轉</strong>；VFD 由低頻（5–15 Hz）柔順加速至目標頻率 → <strong>③ 正常運轉</strong>：監控運轉電流 ≤ 額定 30 A 與溫升 → <strong>④ 停機</strong>：先卸載降速再切斷主電源（VFD 維護須等電容放電歸零）。</p>
+      </aside>
+      <section class="teach-guide" aria-label="三相感應機詳細解說">
+        <h3>📚 本頁看圖重點與白話教學解說</h3>
+        <div class="teach-cols">
+          <div class="teach-col">
+            <h4>🖼️ 畫面上每個符號代表什麼？</h4>
+            <ul>
+              <li><strong>綠箭頭是水流，紅線是跟著轉的小木塊</strong><br>拿湯匙攪咖啡，水流轉得比浮在裡面的小木塊快，才能繼續推著它跑。綠箭頭 n<sub>s</sub> 是磁場每分鐘幾圈，n<sub>s</sub> = 120 × f / P，f 是頻率、P 是磁極個數。紅線 n<sub>r</sub> 是轉軸每分鐘幾圈。s = (n<sub>s</sub> − n<sub>r</sub>) / n<sub>s</sub> 算紅軸落後幾成，以同向速率來比。負載越重，通常越落後。</li>
+              <li><strong>紅點是馬達和負載正好打平的工作點</strong><br>T–s 圖橫向看轉差 s（慢幾成），縱向看轉矩 T（扭動軸的力道）。藍線能出的力剛好配上負載虛線時，就像騎腳踏車上坡，腳踩的力氣抵住上坡阻力，車速便穩在那裡。</li>
+              <li><strong>綠、橘、紅帶用來看負載餘裕</strong><br>100% 以內是額定範圍。橘區表示負載已超過額定，馬達可能還在轉，但電流偏高、外殼升溫。負載超過 T<sub>max</sub>（馬達能提供的最大扭力），便無法維持工作點。現場可能只聽到悶聲卻看不到軸轉。</li>
+              <li><strong>30 A 是額定運轉電流，195 A 是全壓起動示例</strong><br>電流 I 像水流大小，是每秒流過多少電荷。直接全壓起步時，轉軸還沒追上磁場，示範機瞬間需要 6.5 倍額定電流。同一條供電線上的燈可能變暗。Y-Δ 降壓或變頻器漸進加速都可讓起步電流較小。</li>
+            </ul>
+          </div>
+          <div class="teach-col">
+            <h4>🧪 建議課堂互動操作 1-2-3</h4>
+            <ol>
+              <li><strong>比較三種起動，再反轉</strong><br>切換 DOL（直接全壓）、Y-Δ（先降壓）和 VFD（變頻器），比一下電流條。按「反轉」，看接線盒順序變 U-W-V，綠箭頭和運轉中的紅軸一起換方向。教具直接切換轉向以比較兩種相序，現場須依設備停機與互鎖程序操作。</li>
+              <li><strong>讓負載達到 150%</strong><br>選 DOL、60 Hz，把負載拉到 150%。紅點進橘區，關注示範電流 47.2 A 和變橘的溫升條。</li>
+              <li><strong>把負載推到 280%</strong><br>超過這個設定的 270% 最大推力後，綠箭頭還轉，紅軸變 0 rpm，電流升到 195 A。這就是堵轉，像車輪被卡死，馬達還在出力。</li>
+            </ol>
+            <figure class="teach-diagram">
+              <h4>🔌 三相正反轉與 Y-Δ 切換概念圖</h4>
+              <svg viewBox="0 0 360 268" role="img" aria-label="正轉 U、V、W 直通，反轉讓 L2 接 W、L3 接 V，U 所接的 L1 維持不變。Y 接三個線圈尾端合在一起，Δ 接三個線圈首尾相連成三角形。">
+                <g fill="currentColor" font-size="14" text-anchor="middle">
+                  <text x="90" y="23" font-weight="700">正轉 U–V–W</text><text x="270" y="23" font-weight="700">反轉 U–W–V</text>
+                  <text x="44" y="48">L1</text><text x="90" y="48">L2</text><text x="136" y="48">L3</text>
+                  <text x="224" y="48">L1</text><text x="270" y="48">L2</text><text x="316" y="48">L3</text>
+                  <text x="44" y="112">U</text><text x="90" y="112">V</text><text x="136" y="112">W</text>
+                  <text x="224" y="112">U</text><text x="270" y="112">V</text><text x="316" y="112">W</text>
+                  <text x="90" y="251" font-weight="700">Y 接 · 降壓起動</text>
+                  <text x="270" y="251" font-weight="700">Δ 接 · 正常運轉</text>
+                </g>
+                <g fill="none" stroke-width="3" stroke-linecap="round">
+                  <path stroke="#334155" d="M44 56V95 M224 56V95"/>
+                  <path stroke="#0369a1" d="M90 56V95 M270 56L316 95"/>
+                  <path stroke="#f8fafc" stroke-width="8" d="M316 56L270 95"/>
+                  <path stroke="#b45309" d="M136 56V95 M316 56L270 95"/>
+                  <path stroke="#cbd5e1" stroke-width="1" d="M16 125H344"/>
+                  <path stroke="#334155" d="M90 180V141 M90 180L49 213 M90 180L131 213 M270 141L229 213H311Z"/>
+                  <path stroke="#0369a1" stroke-width="8" d="M90 153V169 M78 190L63 202 M102 190L117 202 M256 165L242 190 M254 213H286 M284 165L298 190"/>
+                  <path stroke="#334155" d="M165 180H195 M189 174L195 180L189 186"/>
+                </g>
+                <g fill="#334155">
+                  <circle cx="90" cy="180" r="4"/><circle cx="270" cy="141" r="4"/><circle cx="229" cy="213" r="4"/><circle cx="311" cy="213" r="4"/>
+                </g>
+              </svg>
+              <figcaption>上排 L1、L2、L3 是電源，下排 U、V、W 是馬達端子。反轉時 L2 和 L3 對調去向，交叉處無接點。下圖粗線是三組線圈。適用的馬達先以 Y 接讓每組線圈承受較低電壓，升速後換 Δ 接，讓每組線圈吃到線間電壓。</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section id="single" role="tabpanel" aria-labelledby="tab-single" hidden>
+    <div class="sectionhead"><h2>單相感應機：雙旋轉磁場與起動方式</h2><span>主繞組磁場 · 60 Hz 慢放</span></div>
+    <p class="page-intro"><strong>🎯 這一頁在學什麼？（10 秒抓重點）</strong> 看單相馬達為何原地嗡嗡響，以及電容和輔繞組如何幫它起步。</p>
+    <aside class="impact-card" aria-labelledby="single-impact-title">
+      <h3 id="single-impact-title">🔍 這樣操作在真實現場會造成什麼影響？</h3>
+      <p id="single-impact-state" class="impact-state"></p>
+      <p id="single-impact-effect"></p>
+    </aside>
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <h3>主繞組脈動磁場與鼠籠轉子</h3>
+          <div class="lab-surface single-instruments">
+            <canvas id="singleField" role="img" aria-label="兩個反向旋轉的磁場等幅。水平分量互相抵消，垂直分量相加為主繞組的脈動磁場。">雙旋轉磁場與轉子</canvas>
+            <canvas id="singleMachine" role="img" aria-label="單相馬達剖面與離心開關接點。">單相馬達實體剖面</canvas>
+          </div>
+          <p class="single-visual-key"><strong>雙旋轉磁場</strong> B(t) = Bf + Bb <span aria-hidden="true">｜</span> <strong>單相馬達</strong> <span id="single-machine-key"></span></p>
+          <div class="single-actions">
+            <button type="button" id="single-forward">✋ 外力正轉撥動</button>
+            <button type="button" id="single-reverse">✋ 外力反轉撥動</button>
+            <button type="button" id="single-pause" aria-pressed="false">暫停</button>
+            <button type="button" id="single-reset">重置</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>T–n 轉矩–轉速特性</h3>
+          <canvas id="singleTorque" role="img" aria-label="正反轉轉矩、合成運轉轉矩、起動段、負載與紅色工作點。">轉矩–轉速曲線</canvas>
+          <p class="single-note">以額定轉矩為 100%。紅點為瞬時工作點，穩態時與負載線相交。</p>
+        </div>
+      </div>
+      <div class="stack">
+        <div class="card controls">
+          <h3>起動方式</h3>
+          <small class="field-hint">換一種幫馬達起步的方法，比較起步推力與開關動作。</small>
+          <div class="choices" role="group" aria-label="單相感應機起動方式">
+            <button type="button" data-single="bare" aria-pressed="true">無輔繞組（無法自起動）</button>
+            <button type="button" data-single="split" aria-pressed="false">分相式（Split-phase）</button>
+            <button type="button" data-single="cap" aria-pressed="false">電容起動式（Capacitor-start）</button>
+            <button type="button" data-single="psc" aria-pressed="false">電容運轉式（PSC）</button>
+            <button type="button" data-single="shade" aria-pressed="false">蔽極式（Shaded-pole）</button>
+          </div>
+          <div class="choices">
+            <div class="field"><label for="single-poles">極數 P <output id="single-poles-out"></output></label><small class="field-hint" id="single-poles-hint">60 Hz 下，2、4、6 極的磁場分別為 3600、1800、1200 rpm。改極數會從靜止重新示範。</small><input id="single-poles" aria-describedby="single-poles-hint" type="range" min="2" max="6" step="2" value="4"></div>
+            <div class="field"><label for="single-load">負載轉矩 <output id="single-load-out"></output></label><small class="field-hint" id="single-load-hint">負載越重，起步越吃力。100% 是這台示範馬達的正常滿載。</small><input id="single-load" aria-describedby="single-load-hint" type="range" min="0" max="100" value="20"></div>
+          </div>
+          <div class="meters single-meters">
+            <div class="meter">同步轉速 nₛ<strong id="single-ns"></strong></div>
+            <div class="meter">運轉轉速 nᵣ<strong id="single-nr"></strong></div>
+            <div class="meter">順運轉方向轉差率 s<strong id="single-slip"></strong></div>
+            <div class="meter">起動轉矩 Tₛₜ<strong id="single-start"></strong></div>
+            <div class="meter">離心開關<strong id="single-switch"></strong></div>
+            <div class="meter">典型應用<strong id="single-uses"></strong></div>
+          </div>
+          <p id="single-status" class="single-status" role="status"></p>
+          <p id="single-detail" class="single-note"></p>
+          <p id="single-formula" class="single-note"></p>
+          <small class="field-hint">nₛ 是磁場每分鐘幾圈，極數加多就轉慢。|nᵣ| 是軸轉多快，正轉反轉都取速度大小。s 算軸比磁場慢幾成。</small>
+        </div>
+      </div>
+      <aside class="notice layout-warning single-warning">
+        <h3>⚠️ 單相起動電容殘壓放電與離心開關卡死工安</h3>
+        <p>斷電後起動電容仍可能帶數百伏殘壓。先隔離電源、上鎖掛牌，由合格人員依原廠規程用適用電阻放電並驗電。離心開關接點黏死會使起動繞組持續通電，燒毀繞組與電容。堵轉嗡嗡響應立即斷電。</p>
+      </aside>
+      <aside class="sop-guide">
+        <h3>📋 正常標準作業指引（啟動 → 切離正常運轉 → 停機）</h3>
+        <p><strong>① 送電前</strong>：確認電壓（110V/220V）、外殼接地與漏電斷路器正常 → <strong>② 起動加速</strong>：通電瞬間主繞組＋輔繞組（或起動電容）建立橢圓旋轉磁場帶動轉子 → <strong>③ 切入正常運轉</strong>：分相／電容起動式達約 <strong>75% 額定轉速時，離心開關自動彈開切離起動支路</strong>，由主繞組獨立平順運轉（電容運轉／蔽極式無須切離）→ <strong>④ 停機與反轉</strong>：切斷電源待轉子完全靜止（離心開關復歸閉合）後，才可再次起動或改接反轉。</p>
+      </aside>
+      <section class="teach-guide" aria-label="單相感應機詳細解說">
+        <h3>📚 本頁看圖重點與白話教學解說</h3>
+        <div class="teach-cols">
+          <div class="teach-col">
+            <h4>🖼️ 畫面上每個符號代表什麼？</h4>
+            <ul>
+              <li><strong>兩個反方向的磁場像在拔河</strong><br>主繞組是馬達運轉時主要出力的一組線圈。單靠它時，B(t) 是磁場隨時間忽強忽弱的樣子，可以想成順轉 B<sub>f</sub> 和逆轉 B<sub>b</sub> 兩隊拔河。靜止時推力打平，馬達只會嗡嗡響。</li>
+              <li><strong>電容讓另一組線圈錯開時間出力</strong><br>輔繞組是幫起步的線圈。輔繞組與主繞組在空間相差 90° 電工角，2／4／6 極分別相差 90°／45°／30° 機械角。電容再讓兩組電流錯開時間，產生起動轉矩。圖上看到的是凸起的電容罐。蔽極式則靠一小圈銅環讓一角的磁場晚半拍，推力比較小。</li>
+              <li><strong>離心開關像在車速起來後鬆開的手</strong><br>腳踏車起步有人推一把，速度起來便可放手。教具在約 75% 額定轉速時，旋轉配重往外移，開關彈開，切掉短時間才用的起動支路。接點由橘色閉合變綠色斷開，輔繞組也由藍色轉灰。卡住不開時，起動零件可能過熱。</li>
+              <li><strong>紫線是有人幫推，黑線是主繞組接手</strong><br>T–n 圖橫向看轉速 n（每分鐘幾圈），縱向看轉矩 T（扭動軸的力道）。過了 75% 虛線，起動支路退出，推力換到黑線。只要主繞組提供的推力還夠，馬達就會繼續加速到穩定位置。</li>
+            </ul>
+          </div>
+          <div class="teach-col">
+            <h4>🧪 建議課堂互動操作 1-2-3</h4>
+            <ol>
+              <li><strong>試試沒有輔繞組的反方向拔河</strong><br>選「無輔繞組」，看 T<sub>st</sub>（起步扭力）是 0%。用模擬器的正轉或反轉撥動鍵給它一點速度，觀察它往哪邊跑。</li>
+              <li><strong>等電容起動式跑過切離線</strong><br>選「電容起動式」。看起步推力顯示 300%，再看 4 極時約 1282.5 rpm 的切離點。比較開關動作前後哪一條曲線在出力。</li>
+              <li><strong>把蔽極式的負載拉到 50%</strong><br>先找圖上銅色小環，再看它只有 35% 的起步推力。負載拉到 50% 後按「重置」試起動，觀察為何這類小馬達適合輕載風扇。</li>
+            </ol>
+            <figure class="teach-diagram">
+              <h4>🔌 單相電容起動接線示意圖</h4>
+              <svg viewBox="0 0 360 212" role="img" aria-label="主繞組和起動支路並聯於同一組 110 或 220 伏特交流電源。起動支路由起動電容、離心開關和輔繞組串接。">
+                <g fill="currentColor" font-size="14" text-anchor="middle">
+                  <text x="180" y="23" font-weight="700">單相 110 / 220 V AC</text>
+                  <text x="27" y="54">A</text><text x="333" y="54">B</text>
+                  <text x="180" y="72">主繞組</text>
+                  <text x="86" y="174">起動電容</text><text x="173" y="174">離心開關</text><text x="267" y="174">輔繞組</text>
+                  <text x="173" y="196" font-size="13">靜止時閉合</text>
+                </g>
+                <g fill="none" stroke="#334155" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M27 65V143H80 M92 143H151 M194 143H235 M299 143H333V65 M27 94H148 M212 94H333"/>
+                  <path d="M80 131V155 M92 131V155 M156 143L189 143" stroke="#b45309"/>
+                  <path d="M148 94a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0 M235 143a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0" stroke="#0369a1"/>
+                </g>
+                <g fill="#334155"><circle cx="27" cy="94" r="4"/><circle cx="333" cy="94" r="4"/><circle cx="27" cy="65" r="4"/><circle cx="333" cy="65" r="4"/></g>
+                <g fill="#f8fafc" stroke="#b45309" stroke-width="2"><circle cx="151" cy="143" r="4"/><circle cx="194" cy="143" r="4"/></g>
+              </svg>
+              <figcaption>上下兩路共用 A、B 電源端。下路三件串成一條，開關一打開，下路就斷，主繞組仍接著電。此圖用來讀支路關係，實機電壓與端子依銘牌和原廠圖。</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+  <section id="power" role="tabpanel" aria-labelledby="tab-power" hidden>
+    <div class="sectionhead"><h2>工業配電：功率因數改善與線路電流</h2><span>電源比較 · 60 Hz</span></div>
+    <p class="page-intro"><strong>🎯 這一頁在學什麼？（10 秒抓重點）</strong> 看工廠做同樣的工，如何用電容減少線路電流，並從三格財務卡估算回本時間。</p>
+    <aside class="impact-card" aria-labelledby="power-impact-title">
+      <h3 id="power-impact-title">🔍 這樣操作在真實現場會造成什麼影響？</h3>
+      <p id="power-impact-state" class="impact-state"></p>
+      <p id="power-impact-effect"></p>
+    </aside>
+    <div class="layout">
+      <div class="stack">
+        <div class="card">
+          <h3>功率三角形｜補償前後</h3>
+          <div class="lab-surface power-instruments">
+            <canvas id="powerCanvas" role="img" aria-label="實功、補償前後虛功、視在功率及功率因數角">補償前後功率三角形</canvas>
+            <dl class="device-side power-numbers">
+              <div><dt>P</dt><dd id="vector-p"></dd></div>
+              <div class="before"><dt>┄ Q₁</dt><dd id="vector-q1"></dd></div>
+              <div class="before"><dt>┄ S₁</dt><dd id="vector-s1"></dd></div>
+              <div class="after"><dt>━ Q₂</dt><dd id="vector-q2"></dd></div>
+              <div class="after"><dt>━ S₂</dt><dd id="vector-s2"></dd></div>
+            </dl>
+          </div>
+          <p class="power-angle" id="vector-angles"></p>
+        </div>
+        <div class="card"><h3>主饋線｜電流與銅損</h3><canvas id="barCanvas" role="img" aria-label="補償前後的線路電流與相對銅損">線路電流、相對線路銅損</canvas></div>
+      </div>
+      <div class="stack">
+        <div class="card controls">
+          <small class="field-hint">比較三相與單相。同樣用電需求下，單相 110 V 比單相 220 V 需要更大的電流。</small>
+          <div class="choices supply" role="group" aria-label="供電系統">
+            <button type="button" data-supply="three" aria-pressed="true">三相 380V (3Φ)</button>
+            <button type="button" data-supply="one220" aria-pressed="false">單相 220V (1Φ)</button>
+            <button type="button" data-supply="one110" aria-pressed="false">單相 110V (1Φ)</button>
+          </div>
+          <p class="single-note" id="power-formula"></p>
+          <small class="field-hint">I 是線路電流，S 是線路要扛的總容量，V 是供電電壓。同樣容量下，電壓越低，所需電流越大。</small>
+          <div class="field"><label for="real-power">工廠實功 P <output id="real-power-out"></output></label><small class="field-hint" id="real-power-hint">P 是真正做工的功率。開越多機器，通常需要越多 kW。</small><input id="real-power" aria-describedby="real-power-hint" type="range" min="50" max="500" step="1" value="200"></div>
+          <div class="field"><label for="initial-pf">原始落後功因 cos θ₁ <output id="initial-pf-out"></output></label><small class="field-hint" id="initial-pf-hint">cos θ₁ 是補償前的功因。同樣做工，數字越低，主線電流越大。</small><input id="initial-pf" aria-describedby="initial-pf-hint" type="range" min=".60" max=".90" step=".01" value=".72"></div>
+          <div class="field"><label for="capacitor"><span>並聯電容器補償量 Q<sub>C</sub></span><output id="capacitor-out"></output></label><small class="field-hint" id="capacitor-hint">Q<sub>C</sub> 是在工廠現場幫忙消泡沫的量。補得剛好，主線電流最小。</small><input id="capacitor" aria-describedby="capacitor-hint" type="range" min="0" max="850" step=".01" value="0"></div>
+          <div class="actions pf-actions"><button type="button" id="target-pf">🎯 一鍵補償至 PF 0.95</button>
+          <button type="button" id="over-pf">⚡ 模擬過補償</button></div>
+          <div class="meters">
+            <div class="meter">改善後功率因數<strong id="final-pf"></strong></div><div class="meter">視在功率 S<strong id="apparent"></strong><small id="capacity"></small></div>
+            <div class="meter">線路電流 I<strong id="current"></strong></div><div class="meter">線路銅損變化<strong id="loss"></strong></div>
+          </div>
+        </div>
+        <p class="note notice info" id="pf-action" role="status" hidden></p>
+      </div>
+      <section class="card" id="tariff" aria-labelledby="tariff-title">
+        <h3 id="tariff-title">電費與回本｜教學試算</h3>
+        <div class="finance">
+          <div class="finance-tile"><h4>功因電費加減收</h4><strong id="tariff-rate"></strong><small id="tariff-month"></small><small id="tariff-base"></small></div>
+          <div class="finance-tile"><h4>較補償前的電費差額</h4><strong id="save-day"></strong><small id="save-day-year"></small><small id="save-two"></small></div>
+          <div class="finance-tile"><h4>電容盤投入與回本</h4><strong id="capital-cost"></strong><small id="capital-payback"></small></div>
+        </div>
+        <p class="finance-note">日班每天 10 小時 × 22 天，月開 220 小時；早晚兩班月開 400 小時。以 NT$4/度、80% 為基準，每低 1 個百分點加 0.3%、每高 1 個百分點減 0.15%（計至 95%）。三種供電共用同一組課程假設。金額僅估算功因調整額，實際計費對象、基數和費率依台電公告及契約。</p>
+      </section>
+      <aside class="notice layout-warning">
+        <h3>⚠️ 電容器組操作與過補償工安提示</h3>
+        <p>斷電隔離並上鎖掛牌，依設備規程以放電電阻確實放電，驗電後才可檢修。過補償可能使母線電壓升高，電容器與系統阻抗也可能引起諧波共振。大型廠亦可用過激磁同步電動機供應超前無功。</p>
+      </aside>
+      <aside class="sop-guide">
+        <h3>📋 正常標準作業指引（量測 → 分級投切 → 巡檢維護）</h3>
+        <p><strong>① 事前量測</strong>：量測主饋線實功 P、原始功因 PF 與諧波含量（由合格人員依量測與系統阻抗評估電抗器及濾波方案）→ <strong>② 設定目標</strong>：以 <strong>PF ≈ 0.95 落後</strong> 為目標（達教學情境的減收上限並留裕度）計算總電容量 Q<sub>C</sub> → <strong>③ 自動分級運轉</strong>：由自動功因控制器（APFR）隨工廠開機／停機負載變化<strong>分級自動投入與切離</strong>電容器組，避免輕載時過補償超前 → <strong>④ 巡檢與檢修</strong>：定期檢查電容膨脹與溫升；檢修前先退出斷路器、鎖牌、等待放電並活-死-活驗電。</p>
+      </aside>
+      <section class="teach-guide" aria-label="工業配電功因改善詳細解說">
+        <h3>📚 本頁看圖重點與白話教學解說</h3>
+        <div class="teach-cols">
+          <div class="teach-col">
+            <h4>🖼️ 畫面上每個符號代表什麼？</h4>
+            <ul>
+              <li><strong>拿啤酒杯讀功率三角形</strong><br>實功 P（kW）是喝得到的啤酒，真的變成動力、熱或光。虛功 Q（kVAR）是佔位的泡沫，像馬達磁場借了又還的能量。視在功率 S（kVA）是整杯大小，代表電源和線路要扛多少。PF = P / S 算啤酒佔幾成，同樣的 P 下，PF 越低就越需要大杯。</li>
+              <li><strong>電容在工廠端幫忙消泡沫</strong><br>補償量 Q<sub>C</sub> 增加，電容就地接手一部分原本由電源供應的虛功，圖上的 Q 邊變短，主線電流下降。I²R 算電線發熱的功率，I 是電流，R 是電阻（電線妨礙電流通過的程度）。電流減半時，同一條線的熱損失變成四分之一。</li>
+              <li><strong>換供電方式，看看同樣的工要多大電流</strong><br>三相 I = S / (√3 × V<sub>L</sub>)，用總容量 S 除以 1.732 倍的線間電壓。單相 I = S / V，用總容量除以供電電壓。算安培時 S 用 VA、電壓用 V。相同 S 下，單相 220 V 約為三相 380 V 的 2.99 倍電流，單相 110 V 約 5.98 倍。</li>
+              <li><strong>三格卡片依序看加減收、省下多少、多久回本</strong><br>教具用 80% 當加減收分界，減收試算上限取 95%。比較日班每月 220 小時和早晚兩班每月 400 小時，開得越久，同樣百分比換成的金額通常越大。把投入成本除以一年省的錢，就能看要幾年回本。</li>
+            </ul>
+          </div>
+          <div class="teach-col">
+            <h4>🧪 建議課堂互動操作 1-2-3</h4>
+            <ol>
+              <li><strong>記下調整前的讀值</strong><br>保持 200 kW、PF 0.72、補償 0 kVAR。先讀出 +2.40% 和日班多付的約 NT$ 4,224／月，再對照線路電流與三角形高度。</li>
+              <li><strong>一鍵補到 PF 0.95</strong><br>在三相 380 V 下，觀察線路電流約 422 A 降到 320 A，銅損約少 42.6%。比較兩種班別的年省金額與約 1.3–2.5 年的示範回本時間。</li>
+              <li><strong>試試單相與過補償</strong><br>切換單相 220 V、110 V，看電流條怎麼變。再按「模擬過補償」，觀察 Q 翻到下方、功因顯示超前。補過頭時，主線電流會從最低點回升，現場還可能出現供電點電壓偏高。</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<dialog id="glossary" class="glossary" aria-labelledby="glossary-title">
+  <div class="glossary-panel">
+    <header class="glossary-header">
+      <div class="glossary-titlebar">
+        <h2 id="glossary-title">📖 名詞白話辭典（38 詞條）</h2>
+        <button type="button" id="glossary-close">關閉 <span aria-hidden="true">×</span></button>
+      </div>
+      <label for="glossary-search">搜尋詞條</label>
+      <input type="search" id="glossary-search" class="glossary-search" placeholder="例如：工作點、VFD、反送電" autofocus>
+      <div class="glossary-filters" role="group" aria-label="詞條分類">
+        <button type="button" data-glossary-category="all" aria-pressed="true">全部</button>
+        <button type="button" data-glossary-category="sync" aria-pressed="false">同步機</button>
+        <button type="button" data-glossary-category="motor" aria-pressed="false">三相感應</button>
+        <button type="button" data-glossary-category="single" aria-pressed="false">單相感應</button>
+        <button type="button" data-glossary-category="power" aria-pressed="false">工業配電與工安</button>
+      </div>
+      <p id="glossary-count" class="glossary-count" role="status"></p>
+    </header>
+    <div id="glossary-list" class="glossary-list" role="region" aria-label="搜尋結果" tabindex="0"></div>
+  </div>
+</dialog>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const value = id => Number(byId(id).value);
+const show = (id, text) => { byId(id).textContent = text; };
+const fixed = (number, places = 1) => {
+  const display = number.toFixed(places);
+  return Number(display) === 0 ? display.replace(/^-/, '') : display;
+};
+const tau = 2 * Math.PI;
+const degrees = radians => radians * 360 / tau;
+const radians = angle => angle * tau / 360;
+const wrap = angle => ((angle + Math.PI) % tau + tau) % tau - Math.PI;
+const clamp = (number, min, max) => Math.max(min, Math.min(number, max));
+const ink = '#182f44', blue = '#1459a3', teal = '#006b63', gray = '#536d81', red = '#b72332';
+const glossaryEntries = [
+  ["sync","相量（Phasor）","用箭頭記下交流電的大小和拍子。箭頭越長，表示量越大。兩支箭頭差幾度，就看出誰早一點。","像看兩個鐘面上的指針，把它們擺在一起就知道差多少。"],
+  ["sync","相位差 Δθ","Δθ 是兩個拍子錯開幾度。一圈是 360°，差 0° 表示一起到最高點，差 180° 表示一上一下。","像兩人同速踩踏板，你的腳到頂時，對方的腳可能還在下面。"],
+  ["sync","相序（R-S-T）","R、S、T 三條線輪流到最高點的順序。交換其中兩條線，這個順序就倒過來。","像三盞燈循環亮，紅黃綠改成紅綠黃，燈光就反著跑。"],
+  ["sync","三燈全暗法","三顆燈各看一對同名相的電壓差。順序一致時會一起亮暗，壓差接近零時一起暗。","像拿三把尺比兩排積木，三處的高度差越小，越接近對齊。"],
+  ["sync","非同期併聯","發電機的推電力道、節拍、位置或三相順序還沒對上就接進電網。接上的一瞬間可能出現大電流、軸受猛扭或開關跳脫。","像兩輛速度或位置不同的車硬扣在一起，接頭會被猛扯。"],
+  ["sync","原動機","負責轉動發電機軸的設備，例如水輪機或柴油引擎。併網後，軸端給的動力越多，通常就能送出更多真正做工的電。","像踩發電腳踏車，踩得越有力，燈就有機會得到更多電。"],
+  ["sync","激磁（Excitation）","用電讓發電機的轉子變成電磁鐵。還沒併網時，調磁力大小會改變端電壓。併網後，主要改變發電機跟電網交換的虛功。若並聯機組的激磁不一致，可能出現「無功環流」，額外電流在機組之間繞，增加發熱。","像有兩個人把同一批空箱來回傳，沒多送出貨，走道卻更擠。"],
+  ["sync","母線（Busbar）","配電盤裡大家共用的導電金屬排。大馬達一起步拉走很多電流，其他接在這裡的設備也可能短暫掉電壓。","像總水管接了好幾個水龍頭，其中一個突然全開，其他出水可能變弱。"],
+  ["motor","工作點（Operating Point）","馬達能扭動軸的力道，剛好和機器拉住它的力道相同。圖上就是兩條線相交的紅點。","像騎腳踏車上坡，腳踩的力剛好抵住坡度阻力，車速就穩在那裡。"],
+  ["motor","同步轉速 nₛ","nₛ 是磁場每分鐘轉幾圈。60 Hz、4 極是 1800 rpm。頻率越高轉越快，磁極越多轉越慢。","像湯匙攪出的水流，先看水流轉多快。"],
+  ["motor","轉子轉速 nᵣ","nᵣ 是馬達軸真的每分鐘轉幾圈。帶著機器做工時，感應馬達的軸會比磁場慢一點，才能持續被推。","像浮在咖啡裡的小木塊，比推著它跑的水流慢一點。"],
+  ["motor","轉差率 s（Slip）","s 就是轉軸比磁場慢幾成。磁場每分鐘 1800 圈、軸每分鐘 1710 圈，少的 90 圈是 5%。軸停住時就是 100%。","像領頭單車一段時間走了 100 公尺，後車只走 95 公尺，就慢了 5%。"],
+  ["motor","轉子頻率 f₂","f₂ 是轉子裡的電流每秒變幾次。算式 f₂ = s × f，就是用轉差率乘電源每秒的拍數。轉軸越追上磁場，轉子看到的變化就越慢。","像跟著一串前行的人跑，彼此速度越接近，你越少被人超過。"],
+  ["motor","轉矩（Torque）與負載線","轉矩是扭動軸的力道，負載線告訴你各個速度下要出多大的力。教具把這個需求畫成固定的水平線。","像用扳手鬆螺帽，手能扭多用力要和螺帽卡得多緊一起看。"],
+  ["motor","全壓起動（DOL）","直接讓馬達吃到平常運轉的電壓來起步。一開始的扭力和電流都大，同線路的燈可能一瞬間變暗。","像推有點卡的門時，一上手就用全力。"],
+  ["motor","Y-Δ 降壓起動（星三角）","先把三組線圈接成 Y，降低每組線圈的電壓，轉快後再切到 Δ 正常跑。和直接用 Δ 起步相比，起動線電流及扭力約是三分之一。","像先輕推購物車。車太重時，第一下力道太小就推不動。"],
+  ["motor","變頻器（VFD）","這台裝置調整送給馬達的電壓和節拍。節拍慢慢加快，車間就能看到輸送帶逐漸升速，起動電流也能控制。","像節拍器從慢到快，你按拍子加速，也跟著調整每步力道。"],
+  ["motor","恆 V/f","V 是推電的力道，f 是每秒的拍數。在基本速度範圍，把兩個數字一起按比例調，磁場力道就能大致維持。","像泡果汁時，水和濃縮汁都減半，味道濃度差不多。"],
+  ["motor","Kloss 轉矩曲線","一條用簡化算式畫的曲線，讓你看馬達從起步到快轉時有多少扭力。曲線最高點就是它能扭動軸的最大力道。","像看電動單車的推力圖，從起步點沿著圖找最大推力的位置。"],
+  ["motor","定子與鼠籠轉子","定子是不動的外圈，負責產生旋轉磁場。鼠籠轉子是裡面會轉的部分，金屬條兩端連成一圈，受到變動的磁場後有電流和扭力。","像外圈攪動水，裡面的葉片被水流推著一起轉。"],
+  ["single","堵轉（Locked Rotor）","一通電卻轉不動，可能是軸卡住，也可能是起步力氣不夠。電流大、散熱又差，馬達會很快升溫。","像一輛車輪被擋住，還一直踩油門，車沒走，機器卻越來越熱。"],
+  ["single","雙旋轉磁場","單相主線圈的磁場忽強忽弱，可以想成等大的兩個磁場一正一反轉。轉軸停住時，兩邊的扭力剛好抵消。","像兩人從相反方向拔河，一樣用力時繩子的結留在原處。"],
+  ["single","主繞組與輔繞組","主繞組是主要工作的線圈。輔繞組放在另一個位置，錯開出力時間，就能在起步時幫轉軸選定方向。","像兩個人錯開步伐划槳，讓船先朝想去的方向動起來。"],
+  ["single","分相式（Split-phase）","兩組線圈對電流的阻力和拖延效果不同，出力時間就錯開。達到切離轉速後，短時間才用的輔繞組會退出。","像兩人故意錯開拍手，原本重疊的一聲變成清楚的先後兩聲。"],
+  ["single","起動電容與電容起動式","在輔繞組那一路加電容，把兩組線圈的出力時間拉得更開，起步可以更有力。速度起來後，這一路由開關切開。","像開門最吃力的那一刻請朋友幫推一下，門開始動了就由你接手。"],
+  ["single","電容運轉式（PSC）","用可長時間工作的電容，讓輔繞組在運轉中也繼續幫忙，所以轉起來比較平順。常見於好起動的風扇。","像全程有隊友跟你交替划槳，船走得比較平穩。"],
+  ["single","離心開關","旋轉配重速度夠快就往外移，帶動接點打開。教具設為額定轉速的 75%，讓只耐短時間工作的起動零件及時休息。","像腳踏車起步有人幫推，騎穩了幫忙的人就放手。"],
+  ["single","蔽極環（Shading Coil）","套在磁極一角的小銅環，讓這一角的磁力比旁邊晚一點跟上，就有了固定方向的小推力。","像同一排人依序舉手，整排看起來就有一股波往前走。"],
+  ["power","實功 P（kW）","P 算一秒有多少能量真的變成轉動、熱或光，也包含設備裡變成熱的損失。kW 讀作千瓦。","像啤酒杯裡喝得到的那一部分。"],
+  ["power","虛功 Q（kVAR）","Q 是交流每拍在電源、線圈磁場或電容之間借了又還的份量，會占用供電線能承受的電流。","像啤酒杯裡佔了空間的泡沫，也像空箱來回搬，每趟都得佔走道。"],
+  ["power","視在功率 S（kVA）","S 是電源和線路要扛的總容量。正弦交流下，像直角三角形用 P 和 Q 兩邊找斜邊，任一邊變長，斜邊也會變長。","像裝酒和泡沫的整杯，杯子得夠大才裝得下。"],
+  ["power","功率因數（PF）","PF = P / S 算總容量裡有幾成拿去真正做工。範圍是 0 到 1。同樣電壓下要做一樣多的工，PF 越低，主線得流過越大的電流。","像啤酒佔整杯幾成，泡沫佔得越多，要裝同量啤酒就得換大杯。"],
+  ["power","並聯電容補償（Qc）","把電容接在用電設備旁，分擔馬達磁場所需的虛功，讓總電源少送一些電流。Qc 就是電容分擔多少。","像把常借的工具放在工作桌邊，送工具的人就少跑幾趟倉庫。"],
+  ["power","超前功因與過補償","電容補得比馬達需要的還多，電流的拍子就跑到電壓前面。補過頭，供電點電壓有時會升高。若設備電流裡的額外節拍剛好碰到線路和電容容易放大的節拍，還可能出現「諧波共振」，讓某個頻率的電流或電壓特別大。","補過頭像翹翹板在另一側加太重。共振則像每次都挑對時機推鞦韆，越盪越高。"],
+  ["power","線路壓降與銅損（I²R）","I 是電流大小，R 是導線電阻。電流通過電線，送到設備的電壓可能較低，電線也會發熱。I²R 算發熱功率，電流翻倍，同一段線就發出四倍的熱。","像水流經長水管，沿路遇到阻力，流量越大，出口掉的壓越多。"],
+  ["power","DC Bus 直流電容殘壓","變頻器裡有一段直流供電線，接著會儲電的電容。外面關電之後，裡面還可能有足以傷人的電壓。","像水龍頭關了，水塔裡還留著水。"],
+  ["power","LOTO 上鎖掛牌（Lockout/Tagout）","檢修前把能源來源隔離、上鎖、掛牌，處理留下的能量，再確認設備真的隔離。如果電流從故障處流入土地，兩腳踩在高低不同的電壓處，也可能因「跨步電壓」讓電流從一腳進、另一腳出。","上鎖像修電動門前鎖住啟動裝置。跨步電壓像兩腳踩在斜坡的不同高度，隔著一步也有落差。"],
+  ["power","ATS 防反送電（Automatic Transfer Switch）","在市電和備用發電機之間自動換邊的開關。具備正確互鎖時，一邊接通會隔開另一邊，避免備用電倒送到電網。","像兩路水源共用一個出口，打開一路就鎖住另一路，水才不會倒流。"],
+];
+const glossary = byId('glossary');
+const glossaryOpener = byId('glossary-open');
+const glossarySearch = byId('glossary-search');
+const glossaryList = byId('glossary-list');
+const glossaryFilters = [...document.querySelectorAll('[data-glossary-category]')];
+let glossaryCategory = 'all';
+
+const searchForm = text => text.normalize('NFKC').toLowerCase().replace(/[–—−]/g, '-');
+
+function renderGlossary() {
+  const words = searchForm(glossarySearch.value).trim().split(/\s+/).filter(Boolean);
+  const entries = glossaryEntries.filter(([category, ...fields]) => {
+    if (glossaryCategory !== 'all' && category !== glossaryCategory) return false;
+    const searchable = searchForm(fields.join(' '));
+    return words.every(word => searchable.includes(word));
+  });
+  glossaryList.replaceChildren();
+  glossaryList.scrollTop = 0;
+  show('glossary-count', `顯示 ${entries.length} ／ ${glossaryEntries.length} 個詞條`);
+  if (!entries.length) {
+    const empty = document.createElement('p');
+    empty.textContent = '查無詞條，請換個關鍵字或選擇「全部」。';
+    glossaryList.append(empty);
+  }
+  for (const [, name, meaning, analogy] of entries) {
+    const entry = document.createElement('article');
+    entry.className = 'glossary-entry';
+    const title = document.createElement('h3');
+    title.textContent = name;
+    entry.append(title);
+    for (const [label, text] of [['白話解釋', meaning], ['生活比喻', analogy]]) {
+      const paragraph = document.createElement('p');
+      const heading = document.createElement('strong');
+      heading.textContent = label + '　';
+      paragraph.append(heading, text);
+      entry.append(paragraph);
+    }
+    glossaryList.append(entry);
+  }
+}
+
+glossaryOpener.addEventListener('click', () => {
+  renderGlossary();
+  glossary.showModal();
+  glossarySearch.focus();
+});
+byId('glossary-close').addEventListener('click', () => glossary.close());
+glossary.addEventListener('click', event => {
+  if (event.target === glossary) glossary.close();
+});
+glossary.addEventListener('close', () => glossaryOpener.focus());
+glossarySearch.addEventListener('input', renderGlossary);
+glossaryFilters.forEach(button => button.addEventListener('click', () => {
+  glossaryCategory = button.dataset.glossaryCategory;
+  glossaryFilters.forEach(filter => filter.setAttribute('aria-pressed', String(filter === button)));
+  renderGlossary();
+}));
+
+const tabs = [...document.querySelectorAll('[role=tab]')];
+let activeTab = 0;
+
+function showImpact(tab, state, effect) {
+  for (const [part, text] of [['state', state], ['effect', effect]]) {
+    const element = byId(tab + '-impact-' + part);
+    if (element.textContent !== text) element.textContent = text;
+  }
+}
+
+function selectTab(index, focus = false) {
+  activeTab = index;
+  tabs.forEach((tab, position) => {
+    const selected = position === index;
+    tab.setAttribute('aria-selected', String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    byId(tab.getAttribute('aria-controls')).hidden = !selected;
+  });
+  if (focus) tabs[index].focus();
+  redraw();
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(index));
+  tab.addEventListener('keydown', event => {
+    const next = {ArrowLeft:(index + tabs.length - 1) % tabs.length, ArrowRight:(index + 1) % tabs.length, Home:0, End:tabs.length - 1}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    selectTab(next, true);
+  });
+});
+
+function surface(id) {
+  const canvas = byId(id);
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  const scale = Math.min(window.devicePixelRatio || 1, 2);
+  const width = Math.round(w * scale), height = Math.round(h * scale);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+  return {ctx, w, h};
+}
+function line(ctx, points, color, width = 1, dash = []) {
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.moveTo(...points[0]);
+  points.slice(1).forEach(point => ctx.lineTo(...point));
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+function circle(ctx, x, y, radius, color, stroke = false) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, tau);
+  if (stroke) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+}
+function label(ctx, text, x, y, color = ink, size = 15, align = 'left') {
+  ctx.font = `700 ${size}px "Microsoft JhengHei", sans-serif`;
+  ctx.textBaseline = 'middle';
+  ctx.textAlign = align;
+  ctx.fillStyle = color;
+  ctx.fillText(text, x, y);
+}
+function point(x, y, length, angle) {
+  return [x + length * Math.sin(angle), y - length * Math.cos(angle)];
+}
+function arrow(ctx, x, y, length, angle, color, width) {
+  const [endX, endY] = point(x, y, length, angle);
+  line(ctx, [[x, y], [endX, endY]], color, width);
+  const head = Math.min(11, length * .48);
+  line(ctx, [point(endX, endY, head, angle + 2.55), [endX, endY], point(endX, endY, head, angle - 2.55)], color, width);
+}
+function arc(ctx, x, y, radius, angle, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, -Math.PI / 2, angle - Math.PI / 2, angle < 0);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+}
+
+const syncIds = ['gen-volts', 'gen-freq', 'gen-seq'];
+const lamps = [...document.querySelectorAll('.lamp')];
+const checks = [...byId('checks').children];
+const syncState = {phase:radians(62), since:performance.now(), drift:.4, breaker:'open'};
+function syncPhase(now) {
+  return wrap(syncState.phase + tau * syncState.drift * (now - syncState.since) / 1000);
+}
+function setPhase(angle, now = performance.now()) {
+  syncState.phase = angle;
+  syncState.since = now;
+  syncState.drift = syncState.breaker === 'open' ? value('gen-freq') - 60 : 0;
+}
+function assessSync(angle, voltage, frequency, reversed) {
+  const deltaV = Math.abs(voltage - 100);
+  const deltaF = Math.abs(frequency - 60);
+  const deltaAngle = Math.abs(degrees(angle));
+  const offsets = reversed ? [0, -tau / 3, tau / 3] : [0, 0, 0];
+  const ratio = voltage / 100;
+  const lampVoltage = offsets.map(offset => Math.hypot(1 - ratio * Math.cos(angle + offset), ratio * Math.sin(angle + offset)));
+  return {deltaV, deltaF, deltaAngle, lampVoltage, pass:[deltaV <= 5, deltaF <= .2 + 1e-9, deltaAngle <= 10 + 1e-9, !reversed]};
+}
+function explainSync(result, volts, frequency, reversed) {
+  const state = {open:'開路待併', closed:'已合閘', tripped:'保護已跳脫'}[syncState.breaker];
+  const signed = (number, places) => (number > 0 ? '+' : '') + fixed(number, places);
+  const readings = `${state}｜電壓 ${signed(volts - 100, 0)}%、頻率 ${signed(frequency - 60, 2)} Hz、${reversed ? '反相序' : '正相序'}、相角差 ${fixed(result.deltaAngle, 2)}°。`;
+  if (syncState.breaker === 'closed') {
+    showImpact('sync', readings, '機組已跟上電網節奏。原動機多出力可多送實功，調整激磁可改變無功交換。');
+    return;
+  }
+  const [voltageOK, frequencyOK, angleOK] = result.pass;
+  const effects = [];
+  if (!voltageOK) effects.push('壓差造成無功環流衝擊');
+  if (!frequencyOK) effects.push('頻差造成劇烈功率擺盪');
+  if (reversed || !angleOK) {
+    effects.push(reversed || result.deltaAngle >= 90
+      ? '可能出現近似短路的大電流，猛扭軸系'
+      : '相角錯開，電流和軸系轉矩會突變');
+  }
+  const effect = syncState.breaker === 'tripped' ? `合閘瞬間，${effects.join('、')}。保護已切離，須查明原因再復歸。`
+    : effects.length ? `若此刻合閘，${effects.join('、')}。`
+      : '四項讀值已進入教具容許範圍。機組可較平順接上電網，現場由同期檢查電驛放行。';
+  showImpact('sync', readings, effect);
+}
+function renderSync(now) {
+  const angle = syncPhase(now);
+  const volts = value('gen-volts'), frequency = value('gen-freq');
+  const reverse = byId('gen-seq').value === 'reverse';
+  const result = assessSync(angle, volts, frequency, reverse);
+  explainSync(result, volts, frequency, reverse);
+  show('gen-volts-out', `${volts}%`);
+  show('gen-freq-out', `${fixed(frequency, 2)} Hz`);
+  show('lamp-note', reverse ? '反相序有頻差時三燈依序明滅。R 相對齊時，另外兩燈仍亮。' : '正相序三燈同明同暗。電壓一致且同相時全暗。');
+  lamps.forEach((lamp, index) => {
+    const brightness = Math.min(1, (result.lampVoltage[index] / 2) ** 2);
+    lamp.style.backgroundColor = `rgb(${Math.round(48 + 207 * brightness)} ${Math.round(42 + 170 * brightness)} ${Math.round(30 + 56 * brightness)})`;
+    lamp.style.boxShadow = `0 0 12px rgba(235, 159, 19, ${brightness * .72})`;
+  });
+  const readings = [`${result.deltaV}% ／ ≤ 5%`, `${fixed(result.deltaF, 2)} Hz ／ ≤ 0.20 Hz`, `${fixed(result.deltaAngle)}° ／ ≤ 10°`, reverse ? 'R-T-S ／ 需要 R-S-T' : 'R-S-T ／ 與電網一致'];
+  checks.forEach((row, index) => {
+    row.classList.toggle('pass', result.pass[index]);
+    row.lastElementChild.textContent = `${result.pass[index] ? '✓ 達標' : '× 未達標'} · ${readings[index]}`;
+  });
+
+  drawSyncDial(angle, volts);
+  drawBreaker(result);
+  show('sync-phase-readout', `Δθ ${fixed(degrees(angle))}° · Δf ${fixed(frequency - 60, 2)} Hz`);
+}
+function drawSyncDial(angle, volts) {
+  const {ctx, w, h} = surface('syncCanvas');
+  if (!w || !h) return;
+  const x = w / 2, y = h / 2 + 3, r = Math.min(w / 2 - 36, h / 2 - 22);
+  const face = ctx.createLinearGradient(0, y - r, 0, y + r);
+  face.addColorStop(0, '#ffffff');
+  face.addColorStop(1, '#dbe7f1');
+  circle(ctx, x, y + 2, r + 6, '#b5c8d9');
+  circle(ctx, x, y, r + 5, '#36556f');
+  circle(ctx, x, y, r, face);
+  const windowAngle = radians(10);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.arc(x, y, r - 2, -Math.PI / 2 - windowAngle, -Math.PI / 2 + windowAngle);
+  ctx.closePath();
+  ctx.fillStyle = '#9fdfb9';
+  ctx.fill();
+  for (let tick = 0; tick < 36; tick++) {
+    const a = radians(tick * 10), major = tick % 3 === 0;
+    line(ctx, [point(x, y, r - 2, a), point(x, y, r - (major ? 10 : 6), a)], major ? ink : gray, major ? 1.5 : 1);
+  }
+  label(ctx, '−10°', x - 20, y - r - 12, '#16643d', 11, 'right');
+  label(ctx, '0°', x, y - r - 12, ink, 12, 'center');
+  label(ctx, '+10°', x + 20, y - r - 12, '#16643d', 11);
+  label(ctx, '−90°', x - r - 8, y, gray, 11, 'right');
+  label(ctx, '+90°', x + r + 8, y, gray, 11);
+  label(ctx, '180°', x, y + r + 12, gray, 11, 'center');
+  arc(ctx, x, y, r * .39, angle, '#a36225');
+  const voltageScale = (r - 7) / 1.15;
+  arrow(ctx, x, y, voltageScale, 0, blue, 6);
+  arrow(ctx, x, y, voltageScale * volts / 100, angle, teal, 3);
+  circle(ctx, x, y, 6, '#c9d6e2');
+  circle(ctx, x, y, 3.6, ink);
+}
+function drawBreaker(result) {
+  const state = syncState.breaker;
+  const closed = state === 'closed', tripped = state === 'tripped';
+  const indicator = byId('breaker-state');
+  indicator.dataset.state = tripped ? 'alarm' : closed ? 'normal' : 'warn';
+  show('breaker-state', tripped ? '保護跳脫 · 待復歸' : closed ? '閉合 · 已同步' : '開路 · 待併聯');
+  show('breaker-window', tripped ? '非同期電弧警示' : closed ? '發電機已接上電網' : result.pass.every(Boolean) ? '四條件皆達標' : result.pass[2] ? '相角達標 · 核對其餘條件' : '相角窗外 · 禁止合閘');
+  const {ctx, w, h} = surface('breakerCanvas');
+  if (!w || !h) return;
+  const x = w / 2, y = h * .63, gap = Math.min(35, w * .23);
+  const lampColor = tripped ? '#ff5d43' : closed ? '#46ec89' : '#edb564';
+  const blade = tripped ? '#ad2a3a' : closed ? '#13845a' : '#8e5a30';
+  const a = x - gap, b = x + gap;
+  line(ctx, [[8,y], [a,y]], '#3a5369', 4);
+  line(ctx, [[b,y], [w - 8,y]], '#3a5369', 4);
+  line(ctx, [[a,y], [closed ? b : b - 8, closed ? y : h * .30]], '#263f55', 9);
+  line(ctx, [[a,y], [closed ? b : b - 8, closed ? y : h * .30]], blade, 5);
+  [a,b].forEach(px => {
+    circle(ctx, px, y, 7, '#20394f');
+    circle(ctx, px, y, 4.5, '#dae6ed');
+  });
+  const light = ctx.createRadialGradient(w - 17, 15, 1, w - 17, 15, 13);
+  light.addColorStop(0, lampColor);
+  light.addColorStop(1, 'transparent');
+  circle(ctx, w - 17, 15, 13, light);
+  circle(ctx, w - 17, 15, 6.5, '#33465b');
+  circle(ctx, w - 17, 15, 4.5, lampColor);
+  if (tripped) {
+    const bolt = [[b - 9,h * .33], [b - 15,h * .52], [b - 3,h * .49], [b - 11,h * .72]];
+    line(ctx, bolt, '#b62432', 7);
+    line(ctx, bolt, '#ffdc49', 3);
+    line(ctx, [[b + 4,h * .32], [b + 12,h * .23]], '#d34323', 2);
+  }
+}
+function configureSync(volts, frequency, reversed, angle) {
+  syncState.breaker = 'open';
+  byId('gen-volts').value = volts;
+  byId('gen-freq').value = frequency;
+  byId('gen-seq').value = reversed ? 'reverse' : 'same';
+  setPhase(angle);
+  syncIds.concat('close', 'auto-sync', 'practice').forEach(id => { byId(id).disabled = false; });
+  byId('sync-result').hidden = true;
+  byId('sync-guide').hidden = false;
+  show('breaker', '斷路器｜開路');
+  renderSync(performance.now());
+}
+syncIds.forEach(id => byId(id).addEventListener('input', () => {
+  const now = performance.now();
+  setPhase(syncPhase(now), now);
+  renderSync(now);
+}));
+byId('auto-sync').addEventListener('click', () => configureSync(100, 60, false, 0));
+byId('practice').addEventListener('click', () => {
+  const randomInt = (min, max) => min + Math.floor(Math.random() * (max - min + 1));
+  const sign = () => Math.random() < .5 ? -1 : 1;
+  configureSync(100 + sign() * randomInt(6, 15), 60 + sign() * randomInt(5, 30) * .05, Math.random() < .5, radians(sign() * randomInt(20, 180)));
+});
+byId('reset').addEventListener('click', () => configureSync(108, 60.4, false, radians(62)));
+byId('close').addEventListener('click', () => {
+  const now = performance.now(), angle = syncPhase(now);
+  const result = assessSync(angle, value('gen-volts'), value('gen-freq'), byId('gen-seq').value === 'reverse');
+  const success = result.pass.every(Boolean);
+  syncState.breaker = success ? 'closed' : 'tripped';
+  if (success) {
+    byId('gen-volts').value = 100;
+    byId('gen-freq').value = 60;
+  }
+  setPhase(success ? 0 : angle, now);
+  syncIds.concat('close', 'auto-sync', 'practice').forEach(id => { byId(id).disabled = true; });
+  byId('sync-guide').hidden = true;
+  const panel = byId('sync-result');
+  panel.className = success ? 'notice success' : 'notice danger';
+  show('breaker', success ? '斷路器｜閉合 · 已同步' : '斷路器｜保護跳脫 · 待復歸');
+  const violations = byId('violations');
+  violations.replaceChildren();
+  violations.hidden = success;
+  if (success) {
+    show('sync-result-title', '✅ 安全併聯成功！發電機平順併入 60 Hz 電網');
+    show('impact', '調整原動機輸入功率可改變承載的實功 P，調整激磁可控制無功 Q。');
+    show('recovery', '');
+  } else {
+    show('sync-result-title', '🚨 非同期併聯工安事故警示！');
+    const reasons = [`電壓差 ${result.deltaV}% 超過 5%`, `頻率差 ${fixed(result.deltaF, 2)} Hz 超過 0.20 Hz`, `相位差 ${fixed(result.deltaAngle, 2)}° 超過 10°`, '相序 R-T-S 與電網 R-S-T 不符'];
+    reasons.forEach((reason, index) => {
+      if (result.pass[index]) return;
+      const item = document.createElement('li');
+      item.textContent = reason;
+      violations.append(item);
+    });
+    const current = Math.max(...result.lampVoltage) / .12;
+    show('impact', `預估合閘瞬間最大相電流 ${fixed(current)} 倍額定電流（示意，等效阻抗 0.12 p.u.）。頻差會使相角持續滑移。衝擊可能造成軸系剪斷、線圈爆裂與保護電驛跳脫。`);
+    show('recovery', '處置｜依廠規停止操作。檢修前隔離各電源、執行 LOTO 上鎖掛牌、釋放殘能並驗電。由合格人員查明跳脫原因、確認保護與審核復電，依序驗證相序、電壓、頻率與相角，經同期檢查電驛許可才可合閘。');
+  }
+  panel.hidden = false;
+  renderSync(now);
+  panel.focus({preventScroll:true});
+});
+
+function motorModel(frequency, poles, load, mode) {
+  const ns = 120 * frequency / poles;
+  const peakSlip = .20 * 60 / frequency;
+  const kloss = slip => {
+    const ratio = slip / peakSlip;
+    return 5.4 * ratio / (1 + ratio * ratio);
+  };
+  const running = mode === 'vfd' ? slip => Math.min(kloss(slip), 1.5) : kloss;
+  const starting = {
+    dol:kloss,
+    star:slip => kloss(slip) / 3,
+    vfd:slip => Math.min(1.5, Math.max(kloss(slip), 1.3 * slip))
+  }[mode];
+  const startTorque = starting(1);
+  const maxSlip = mode === 'vfd' ? peakSlip * (5.4 - Math.sqrt(5.4 ** 2 - 9)) / 3 : peakSlip;
+  const maxTorque = running(maxSlip);
+  const pullout = load > maxTorque + 1e-9;
+  const starStall = mode === 'star' && load > 0 && startTorque <= load;
+  const stalled = pullout || starStall;
+  const overload = !stalled && load > 1;
+  const cantColdStart = !stalled && load > startTorque;
+  let low = 0, high = maxSlip;
+  if (load > 0 && !stalled) {
+    for (let i = 0; i < 32; i++) {
+      const middle = (low + high) / 2;
+      if (running(middle) < load) low = middle;
+      else high = middle;
+    }
+  }
+  const slip = stalled ? 1 : (load === 0 ? 0 : (low + high) / 2);
+  const ratedAmp = 30; // 典型 15 kW (20 HP) / 380V 三相感應馬達額定電流
+  const startMult = {dol:6.5, star:2.2, vfd:1.4}[mode];
+  const startAmp = ratedAmp * startMult;
+  const runAmp = stalled ? startAmp : Math.min(startAmp, ratedAmp * Math.hypot(0.34, 0.94 * load * (1 + 0.18 * Math.max(0, load - 1))));
+  return {ns, nr:ns * (1 - slip), slip, f2:slip * frequency, stalled, pullout, starStall, overload, cantColdStart, load, starting, running, startTorque, maxSlip, maxTorque, mode, ratedAmp, startMult, startAmp, runAmp};
+}
+let model;
+let fieldAngle = 0, rotorAngle = 0, paused = false, motorDir = 1;
+const modeText = {
+  dol:['約 195 A（額定 30 A 的 6.5 倍）', '起動瞬間湧流最大，同配電盤照明可能閃暗（母線壓降約 8–12%），連續起動易讓積熱電驛跳脫。'],
+  star:['約 66 A（額定 30 A 的 2.2 倍）', 'Y 接起動電流與轉矩均降為 DOL 的 1/3，大幅減輕壓降，但負載達到此頻率的 Y 接起動轉矩時會停滯。'],
+  vfd:['約 42 A（額定 30 A 的 1.4 倍）', '變頻器低頻限流柔順加速，母線幾乎無壓降與機械衝擊；此教具以額定 150% 作為限矩，超限時顯示失速風險。']
+};
+function explainMotor(model, frequency, load) {
+  const method = {dol:'DOL', star:'Y-Δ', vfd:'VFD'}[model.mode];
+  const statusTag = model.pullout ? `超過最大轉矩 Tmax（${fixed(model.maxTorque * 100, 0)}%），崩潰失速堵轉`
+    : model.starStall ? 'Y 接起動轉矩不足，紅點停滯（s = 100%）'
+      : model.overload ? `進入超載區（${fixed(model.nr, 0)} rpm，電流 ${fixed(model.runAmp, 1)} A > 額定 30 A）`
+        : `穩定工作點（${fixed(model.nr, 0)} rpm，轉差 ${fixed(model.slip * 100, 1)}%，電流 ${fixed(model.runAmp, 1)} A）`;
+  const dirTag = motorDir === 1 ? '↻ 正轉 U-V-W' : '↺ 反轉 U-W-V（已對調 V、W 相）';
+  const state = `${method} · ${frequency} Hz · ${dirTag} · 負載 ${load}%｜${statusTag}。`;
+  let body = '';
+  if (model.pullout) {
+    body = `負載線已高過馬達最大轉矩，轉子卡死、電流瞬間飆到約 ${fixed(model.startAmp, 0)} A（${model.startMult} 倍額定），若保護未及時動作，繞組可能因快速升溫而受損。`;
+  } else if (model.starStall) {
+    body = `Y 接起動推力剩 1/3（約 ${fixed(model.startTorque * 100, 0)}%），帶不動 ${load}% 重載而卡死，母線持續承受約 ${fixed(model.startAmp, 0)} A 起動電流並急速升溫。`;
+  } else if (model.overload) {
+    body = `運轉電流 ${fixed(model.runAmp, 1)} A 已超過 30 A 額定上限（${fixed(model.runAmp / model.ratedAmp * 100, 0)}%），銅損 I²R 暴增、繞組快速發熱，積熱電驛（TH-RY）即將跳脫保護${model.cantColdStart ? '；且若停機後帶此重載將無法直接起動' : ''}。`;
+  } else {
+    const effects = {
+      dol:`額定電流 30 A 是長期安全上限；但 DOL 起動瞬間會衝到約 195 A（6.5 倍），可能讓同車間日光燈閃暗（壓降）或讓設備重開機。`,
+      star:`目前運轉電流 ${fixed(model.runAmp, 1)} A 在安全 30 A 內；Y 接起動把瞬間電流壓低到約 66 A，大幅降低母線壓降衝擊。`,
+      vfd:`目前運轉電流 ${fixed(model.runAmp, 1)} A 在安全 30 A 內；VFD 起動僅約 42 A（1.4 倍）柔順不閃燈，${frequency < 60 ? '降頻可大幅節省風機／泵浦電費。' : '調低頻率可觀察風機／泵浦降速節能。'}`
+    };
+    body = effects[model.mode];
+  }
+  showImpact('motor', state, body);
+}
+function updateMotor() {
+  const frequency = value('motor-freq'), poles = value('poles'), load = value('load');
+  const mode = byId('start-mode').value;
+  model = motorModel(frequency, poles, load / 100, mode);
+  explainMotor(model, frequency, load);
+  show('motor-freq-out', `${frequency} Hz · V ${fixed(frequency / 60 * 100, 0)}%`);
+  show('load-out', `${load}%${model.pullout ? '（超過 Tmax 堵轉！）' : model.overload ? '（超載過熱！）' : load === 100 ? '（額定滿載）' : ''}`);
+  show('ns', `${fixed(model.ns, 0)} rpm`);
+  show('nr', `${fixed(model.nr, 0)} rpm${model.stalled ? ' · 停轉' : motorDir > 0 ? ' · 正轉' : ' · 反轉'}`);
+  show('slip', `${fixed(100 * model.slip, 2)}% · f₂ ${fixed(model.f2, 2)} Hz`);
+  const pctIn = fixed(model.runAmp / model.ratedAmp * 100, 0);
+  show('run-current', `${fixed(model.runAmp, 1)} A · ${pctIn}%`);
+  show('run-current-status', model.stalled ? '堵轉' : model.overload ? '超載' : '正常');
+  show('start-current', `起動電流 ${modeText[mode][0]}`);
+  show('voltage-drop', modeText[mode][1]);
+  const curveNote = {dol:'Kloss 近似 · 全壓起動與運轉（100%＝額定滿載）', star:'Kloss 近似 · 虛線為 Y 接起動，實線為 Δ 接運轉', vfd:'Kloss 近似 · 虛線為低頻起動包絡，實線為恆 V/f 150% 限矩運轉'}[mode];
+  show('torque-note', `${curveNote}。目前${motorDir > 0 ? '正轉' : '反轉'}，T 與 s 依磁場方向取值，對調兩相時曲線形狀相同。${model.pullout ? ' 🚨 超過最大轉矩，馬達崩潰堵轉！' : model.starStall ? ' ⚠️ Y 接起動轉矩不足，轉子停滯。' : model.overload ? ' 🔥 超過 100% 額定負載，繞組過熱中！' : ''}`);
+  renderMotorReadouts();
+  drawMotor();
+  drawTorque();
+}
+function metal(ctx, radius, light, dark) {
+  const grade = ctx.createRadialGradient(-radius * .38, -radius * .48, radius * .04, 0, 0, radius);
+  grade.addColorStop(0, light);
+  grade.addColorStop(.58, light);
+  grade.addColorStop(1, dark);
+  return grade;
+}
+function part(ctx, x, y, w, h, corner, light, dark) {
+  const grade = ctx.createLinearGradient(0, y, 0, y + h);
+  grade.addColorStop(0, light);
+  grade.addColorStop(1, dark);
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, corner);
+  ctx.fillStyle = grade;
+  ctx.fill();
+}
+function coil(ctx, x, y, radius, color, layers = ['#51321e', '#dc843a', '#ffd195']) {
+  circle(ctx, x, y, radius, color);
+  circle(ctx, x, y, radius * .76, layers[0]);
+  circle(ctx, x, y, radius * .58, layers[1]);
+  circle(ctx, x - radius * .14, y - radius * .19, radius * .29, layers[2]);
+}
+function drawCutaway(ctx, options) {
+  const {finCount, coils, barCount, rotor, hot} = options;
+  ctx.lineCap = 'round';
+  ctx.fillStyle = '#20394f21';
+  ctx.beginPath();
+  ctx.ellipse(0, 1.18, 1.28, .19, 0, 0, tau);
+  ctx.fill();
+  part(ctx, -.98, .83, .36, .39, .06, '#7e95aa', '#24384c');
+  part(ctx, .62, .83, .36, .39, .06, '#7e95aa', '#24384c');
+  part(ctx, -1.18, 1.13, 2.36, .16, .05, '#6d879f', '#253d55');
+  [-.99, .99].forEach(x => circle(ctx, x, 1.21, .04, '#c2d0dd'));
+  if (hot) {
+    const glow = ctx.createRadialGradient(0, 0, .67, 0, 0, 1.42);
+    glow.addColorStop(0, `rgba(233,52,29,${.45 + hot * .4})`);
+    glow.addColorStop(1, 'rgba(233,52,29,0)');
+    circle(ctx, 0, 0, 1.42, glow);
+  }
+  for (let fin = 0; fin < finCount; fin++) {
+    const a = fin * tau / finCount;
+    line(ctx, [point(0,0,1.03,a), point(0,0,1.22,a)], hot > .65 ? '#a23d32' : '#35526a', .092);
+    line(ctx, [point(0,0,1.04,a - .026), point(0,0,1.22,a - .026)], hot > .65 ? '#f08662' : '#9eb2c3', .024);
+  }
+  circle(ctx, 0, 0, 1.09, metal(ctx, 1.09, '#8faac0', hot > .65 ? '#863a36' : '#253c52'));
+  circle(ctx, 0, 0, .99, metal(ctx, .99, '#eef4f8', '#617c92'));
+  for (let layer = 0; layer < 4; layer++) {
+    ctx.beginPath();
+    ctx.arc(0,0,.97 - layer * .035,0,tau);
+    ctx.strokeStyle = '#21385160';
+    ctx.lineWidth = .012;
+    ctx.stroke();
+  }
+  circle(ctx, 0, 0, .735, '#1c2e40');
+  const bolts = [45, 135, 225, 315];
+  bolts.forEach(deg => {
+    const [bx, by] = point(0, 0, 1.024, radians(deg));
+    circle(ctx, bx, by, .026, '#d3e0e9');
+    line(ctx, [[bx - .012, by], [bx + .012, by]], '#334b5d', .009);
+  });
+  coils();
+  circle(ctx, 0, 0, .671, metal(ctx, .671, '#c9d7e1', '#536b80'));
+  circle(ctx, 0, 0, .606, metal(ctx, .606, '#e3edf3', '#829bae'));
+  for (let bar = 0; bar < barCount; bar++) {
+    const [bx, by] = point(0, 0, .517, rotor + tau * bar / barCount);
+    circle(ctx, bx, by, .063, '#536779');
+    circle(ctx, bx - .008, by - .012, .046, hot > .65 ? '#ffb1a0' : '#e7edf2');
+  }
+  line(ctx, [[0,0], point(0,0,.627,rotor)], red, .042);
+  if (options.field != null) {
+    const end = point(0, 0, .979, options.field);
+    line(ctx, [[0,0],end], '#d9fff4', .085);
+    line(ctx, [[0,0],end], teal, .054);
+    line(ctx, [point(...end,.18,options.field + 2.55), end, point(...end,.18,options.field - 2.55)], teal, .052);
+  }
+  circle(ctx, 0, 0, .244, '#354c62');
+  circle(ctx, 0, 0, .213, metal(ctx, .213, '#f0f6fa', '#70889c'));
+  ctx.save();
+  ctx.rotate(rotor);
+  ctx.fillStyle = '#253a4d';
+  ctx.fillRect(-.056, -.217, .112, .075);
+  ctx.restore();
+}
+function drawMotor() {
+  const {ctx, w, h} = surface('motorCanvas');
+  if (!w || !h) return;
+  const shake = model.stalled && !paused ? Math.sin(fieldAngle * 18) * 2.4 : 0;
+  const ring = Math.min((h - 18) / 3.1, (w - 13) / 3.05);
+  const pairs = value('poles') / 2;
+  ctx.save();
+  ctx.translate(w / 2 + shake, h / 2 + ring * .10);
+  ctx.scale(ring, ring);
+  drawCutaway(ctx, {
+    finCount:24, barCount:12, rotor:rotorAngle, field:fieldAngle, hot:model.overload || model.stalled ? motorHeatLevel() : 0,
+    coils() {
+      const colors = ['#4988dd', '#f2a34d', '#a373d4'];
+      for (let slot = 0; slot < pairs * 6; slot++) {
+        const a = slot * tau / (pairs * 6);
+        ctx.globalAlpha = .70 + .30 * Math.abs(Math.cos((fieldAngle - a) * pairs));
+        coil(ctx, ...point(0,0,.846,a), pairs > 2 ? .096 : .121, colors[[0,2,1][slot % 3]]);
+      }
+      ctx.globalAlpha = 1;
+    }
+  });
+  part(ctx, -.42, -1.49, .84, .32, .055, motorDir === 1 ? '#607c94' : '#b45309', '#22364a');
+  ctx.restore();
+  label(ctx, motorDir === 1 ? 'U  V  W' : 'U  W  V', w / 2 + shake, h / 2 - ring * 1.23, '#fff', Math.min(15, ring * .24), 'center');
+}
+function motorHeatLevel() {
+  return model.stalled ? 1 : model.overload ? Math.min(.91, .38 + (model.load - 1) / 3) : .17 + model.load * .13;
+}
+function setBar(id, fraction, state) {
+  const bar = byId(id);
+  bar.style.width = `${fraction * 100}%`;
+  bar.dataset.state = state;
+}
+function renderMotorReadouts() {
+  const heatState = model.stalled ? 'alarm' : model.overload ? 'warn' : 'normal';
+  const runState = model.stalled ? 'alarm' : model.runAmp > model.ratedAmp ? 'warn' : 'normal';
+  byId('motor-heat').dataset.state = heatState;
+  show('motor-heat', model.stalled ? '堵轉急升' : model.overload ? '超載升溫' : '正常散熱');
+  setBar('heat-fill', motorHeatLevel(), heatState);
+  show('run-amp', `${fixed(model.runAmp)} A`);
+  show('start-amp', `${fixed(model.startAmp, 0)} A`);
+  setBar('rated-fill', model.ratedAmp / 200, 'normal');
+  setBar('run-fill', model.runAmp / 200, runState);
+  setBar('start-fill', model.startAmp / 200, 'alarm');
+  const peak = fixed(model.maxTorque * 100, 0);
+  show('overload-band', `超載過熱 100% < T ≤ ${peak}%`);
+  show('pullout-band', `崩潰堵轉 >${peak}%`);
+  byId('torque-start-key').hidden = model.mode === 'dol';
+  show('torque-readout', `Tmax ${peak}% · Tₛₜ ${fixed(model.startTorque * 100, 0)}% · 負載 ${fixed(model.load * 100, 0)}%`);
+}
+function drawTorque() {
+  const {ctx, w, h} = surface('torqueCanvas');
+  if (!w || !h) return;
+  const left = 37, right = w - 20, top = 25, bottom = h - 36;
+  const x = slip => left + slip * (right - left);
+  const y = torque => bottom - torque / 3 * (bottom - top);
+  [[0,1,'#e6f6ee'],[1,model.maxTorque,'#fff3df'],[model.maxTorque,3,'#fcebef']].forEach(([low,high,color]) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(left, y(high), right - left, y(low) - y(high));
+  });
+  label(ctx, '轉矩（%）', left, 10, ink, 13);
+  for (let i = 0; i <= 3; i++) {
+    line(ctx, [[left,y(i)], [right,y(i)]], i === 1 ? '#7a9f91' : '#bdcddd', 1);
+    label(ctx, String(i * 100), left - 6, y(i), gray, 12, 'right');
+  }
+  line(ctx, [[left,top], [left,bottom], [right,bottom]], gray, 1.3);
+  line(ctx, [[left,y(model.maxTorque)], [right,y(model.maxTorque)]], '#b99b85', 1, [3,4]);
+  for (let i = 0; i <= 4; i++) label(ctx, String(i * 25), x(i / 4), bottom + 11, gray, 12, 'center');
+  const points = curve => Array.from({length:161}, (_,i) => [x(i / 160), y(curve(i / 160))]);
+  line(ctx, points(model.running), blue, 2.7);
+  if (model.mode !== 'dol') line(ctx, points(model.starting), teal, 2, [6,4]);
+  line(ctx, [[left,y(model.load)], [right,y(model.load)]], '#9b530a', 1.7, [4,4]);
+  circle(ctx, x(model.maxSlip), y(model.maxTorque), 4, blue);
+  circle(ctx, right, y(model.startTorque), 4, teal);
+  const operatingTorque = model.stalled ? model.startTorque : model.load;
+  circle(ctx, x(model.slip), y(operatingTorque), 6, '#fff');
+  circle(ctx, x(model.slip), y(operatingTorque), 4.4, red);
+  label(ctx, '轉差率 s（%） →', right, h - 8, ink, 12, 'right');
+}
+['motor-freq', 'poles', 'load', 'start-mode'].forEach(id => byId(id).addEventListener('input', updateMotor));
+byId('pause').addEventListener('click', () => {
+  paused = !paused;
+  show('pause', paused ? '繼續動畫' : '暫停動畫');
+  byId('pause').setAttribute('aria-pressed', String(paused));
+  drawMotor();
+});
+const setMotorDir = dir => {
+  motorDir = dir;
+  byId('motor-fwd').setAttribute('aria-pressed', String(dir === 1));
+  byId('motor-rev').setAttribute('aria-pressed', String(dir === -1));
+  updateMotor();
+};
+byId('motor-fwd').addEventListener('click', () => setMotorDir(1));
+byId('motor-rev').addEventListener('click', () => setMotorDir(-1));
+
+const supplies = {
+  three: {voltage:380, phases:3, formula:'I = S/(√3 × Vₗ)，Vₗ = 380 V（線間）'},
+  one220: {voltage:220, phases:1, formula:'I = S/V，V = 220 V'},
+  one110: {voltage:110, phases:1, formula:'I = S/V，V = 110 V'}
+};
+let supply = supplies.three;
+const supplyButtons = [...document.querySelectorAll('[data-supply]')];
+supplyButtons.forEach(button => button.addEventListener('click', () => {
+  supply = supplies[button.dataset.supply];
+  supplyButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  renderPower();
+}));
+
+function powerModel(real, initial, capacitor, system = supplies.three) {
+  const theta1 = Math.acos(initial);
+  const q1 = real * Math.tan(theta1), q2 = q1 - capacitor;
+  const s1 = real / initial, s2 = Math.hypot(real, q2);
+  const base = (system.phases === 3 ? Math.sqrt(3) : 1) * system.voltage / 1000;
+  const i1 = s1 / base, i2 = s2 / base;
+  const relativeLoss = 100 * (i2 / i1) ** 2;
+  return {real, q1, q2, s1, s2, i1, i2, relativeLoss, theta1, theta2:Math.atan2(q2, real), final:real / s2, released:100 * (1 - s2 / s1)};
+}
+function drawPower(data) {
+  const {ctx, w, h} = surface('powerCanvas');
+  if (!w || !h) return;
+  const left = 23, top = 15, plotHeight = h - 32;
+  const positive = data.q1, negative = Math.max(0, -data.q2);
+  const scale = Math.min((w - left - 20) / data.real, plotHeight / (positive + negative));
+  const base = top + (plotHeight - (positive + negative) * scale) / 2 + positive * scale;
+  const right = left + data.real * scale;
+  const y1 = base - data.q1 * scale, y2 = base - data.q2 * scale;
+  for (let px = left; px < w - 12; px += 21) {
+    line(ctx, [[px, top], [px, h - 12]], '#dbe7f0');
+  }
+  for (let py = top; py < h - 12; py += 21) {
+    line(ctx, [[left, py], [w - 12, py]], '#dbe7f0');
+  }
+  const corners = y => [[left,base], [right,base], [right,y], [left,base]];
+  ctx.beginPath();
+  ctx.moveTo(left, base);
+  ctx.lineTo(right, base);
+  ctx.lineTo(right, y2);
+  ctx.closePath();
+  ctx.fillStyle = data.q2 < 0 ? '#fbe0d2' : '#b9e4dd';
+  ctx.fill();
+  line(ctx, corners(y2), teal, 3);
+  line(ctx, corners(y1), blue, 2, [6,4]);
+  line(ctx, [[left,base], [right,base]], ink, 1.5);
+  [[data.theta1, 21, blue], [data.theta2, 33, teal]].forEach(([angle, radius, color]) => {
+    ctx.beginPath();
+    ctx.arc(left, base, Math.min(radius, (right - left) * .38), 0, -angle, angle >= 0);
+    ctx.lineWidth = 1.7;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+  });
+  label(ctx, 'P', w - 10, base, ink, 12, 'center');
+  label(ctx, 'Q', 10, top, gray, 12, 'center');
+}
+function drawBars(data) {
+  const {ctx, w, h} = surface('barCanvas');
+  if (!w || !h) return;
+  const inset = 9, gap = 16, width = (w - gap - inset * 2) / 2;
+  const charts = [
+    {title:'線路電流 I', values:[data.i1, data.i2], unit:' A'},
+    {title:'相對銅損 I²R', values:[100, data.relativeLoss], unit:'%'}
+  ];
+  line(ctx, [[w / 2,9], [w / 2,h - 9]], '#c3d5e4');
+  charts.forEach(({title,values,unit}, index) => {
+    const x = inset + index * (width + gap), maximum = Math.max(...values);
+    label(ctx, title, x, 15, ink, 14);
+    values.forEach((amount, row) => {
+      const y = 38 + row * ((h - 25) / 2);
+      const color = row === 0 ? blue : teal;
+      label(ctx, `${row === 0 ? '補償前' : '補償後'} ${fixed(amount)}${unit}`, x, y, color, w < 390 ? 12 : 14);
+      ctx.fillStyle = '#d8e4ef';
+      ctx.fillRect(x, y + 12, width, 9);
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y + 12, width * amount / maximum, 9);
+    });
+  });
+}
+function pfData() {
+  return powerModel(value('real-power'), value('initial-pf'), value('capacitor'), supply);
+}
+function pfAdjRate(pf) {
+  if (pf < .8 - 1e-8) return (80 - pf * 100) * 0.003;
+  if (pf > .8 + 1e-8) return -(Math.min(pf * 100, 95) - 80) * 0.0015;
+  return 0;
+}
+function financeModel(real, initial, final, qc) {
+  const rate = pfAdjRate(final);
+  const baseMonth = real * 220 * 4;
+  const adjNow = baseMonth * rate;
+  const monthSave = baseMonth * (pfAdjRate(initial) - rate);
+  const yearSave = monthSave * 12;
+  const twoShiftMonth = monthSave * 400 / 220;
+  const costLow = Math.max(3, Math.round(qc * 1000 / 10000));
+  const costHigh = Math.max(costLow + 3, Math.round(qc * 2000 / 10000));
+  return {rate, baseMonth, adjNow, monthSave, yearSave, twoShiftMonth, costLow, costHigh};
+}
+const roundedMoney = amount => Math.round(Math.abs(amount)).toLocaleString('zh-TW');
+function renderFinance(data, qc) {
+  const money = financeModel(data.real, value('initial-pf'), data.final, qc);
+  const {rate, baseMonth, adjNow, monthSave, yearSave, twoShiftMonth, costLow, costHigh} = money;
+  const direction = rate > 0 ? '加收' : rate < 0 ? '減收' : '加減收為零';
+  const sign = fixed(Math.abs(rate) * 100, 2) === '0.00' ? '' : rate > 0 ? '+' : '−';
+  show('tariff-rate', `${sign}${fixed(Math.abs(rate) * 100, 2)}% ${direction}`);
+  byId('tariff-rate').className = 'state';
+  byId('tariff-rate').dataset.state = rate > 0 ? 'warn' : 'normal';
+  const amountSign = Math.round(Math.abs(adjNow)) === 0 ? '' : adjNow > 0 ? '+' : '−';
+  show('tariff-month', `${amountSign}NT$ ${roundedMoney(adjNow)}／月（日班）`);
+  show('tariff-base', `日班估算基數 NT$ ${roundedMoney(baseMonth)}／月`);
+  const difference = amount => Math.round(Math.abs(amount)) === 0 ? '差額 NT$ 0' :
+    `${amount < 0 ? '多付' : '省'} NT$ ${roundedMoney(amount)}`;
+  show('save-day', `日班每月${difference(monthSave)}`);
+  show('save-day-year', `日班每年${difference(yearSave)}`);
+  show('save-two', `早晚兩班每月${difference(twoShiftMonth)} · 每年${difference(twoShiftMonth * 12)}`);
+  show('capital-cost', qc > 0 ? `NT$ ${costLow}–${costHigh} 萬` : '尚未投入');
+  const payback = annual => `${fixed(costLow * 10000 / annual)}–${fixed(costHigh * 10000 / annual)} 年`;
+  show('capital-payback', qc === 0 ? '投入電容後估算回本' : Math.round(yearSave) <= 0 ? '本情境無節省，無回本年數' :
+    `日班約 ${payback(yearSave)} · 早晚兩班約 ${payback(twoShiftMonth * 12)}`);
+  return fixed(data.final, 3) >= .95 ? '達減收上限' : direction;
+}
+function explainPower(data, type, tariff) {
+  const system = `${supply.phases === 3 ? '三相' : '單相'} ${supply.voltage} V`;
+  const state = `${system} · 補償 ${fixed(value('capacitor'), 2)} kVAR · PF ${fixed(data.final, 3)} ${type}｜${type === '超前' ? '過補償' : tariff}。`;
+  const wiring = supply.phases === 1
+    ? `同視在功率，低壓單相的電流是三相 380 V 的 ${fixed(Math.sqrt(3) * 380 / supply.voltage, 2)} 倍，需更粗導線以減少壓降與發熱。`
+    : '三相 380 V 把負載分到三相，同視在功率下線電流較小。';
+  const effect = type === '超前' ? `電容供應超過負載需求，淨虛功反向，母線電壓可能異常升高。`
+    : data.final < .8 - 1e-8 ? `功因低於 80% 基準，教學情境中每低 1 個百分點加收 0.3%。`
+      : value('capacitor') === 0 ? `電容尚未投入，變壓器與線路仍須送來全部所需虛功。`
+        : `電容就地供應虛功，減輕變壓器與線路負擔。`;
+  showImpact('power', state, wiring + effect);
+}
+function renderPower() {
+  const data = pfData();
+  const type = Math.abs(data.q2) < .0051 ? '單位' : data.q2 > 0 ? '落後' : '超前';
+  show('real-power-out', `${data.real} kW`);
+  show('initial-pf-out', fixed(value('initial-pf'), 2));
+  show('capacitor-out', `${fixed(value('capacitor'), 2)} kVAR`);
+  show('final-pf', `${fixed(data.final, 3)} ${type}`);
+  show('apparent', `${fixed(data.s1)} → ${fixed(data.s2)} kVA`);
+  show('capacity', `相對原負載餘裕 ${data.released < -.05 ? '減少' : '釋放'} ${fixed(Math.abs(data.released))}%`);
+  show('current', `${fixed(data.i1)} → ${fixed(data.i2)} A`);
+  const comparison = supply.phases === 1 ? ` · 同 S 電流為三相 380 V 的 ${fixed(Math.sqrt(3) * 380 / supply.voltage, 2)} 倍（工業負載等功率比較）` : '';
+  show('power-formula', `${supply.formula}（S 以 VA 代入）${comparison}`);
+  const change = 100 - data.relativeLoss;
+  show('loss', `${change < -.05 ? '增加' : '降低'} ${fixed(Math.abs(change))}%`);
+  const qc = value('capacitor');
+  show('vector-p', `${fixed(data.real, 0)} kW`);
+  show('vector-q1', `${fixed(data.q1)} kVAR`);
+  show('vector-s1', `${fixed(data.s1)} kVA`);
+  show('vector-q2', `${fixed(data.q2)} kVAR`);
+  show('vector-s2', `${fixed(data.s2)} kVA`);
+  show('vector-angles', `功因角 θ₁ ${fixed(degrees(data.theta1))}° → θ₂ ${fixed(degrees(data.theta2))}°`);
+  const tariff = renderFinance(data, qc);
+  explainPower(data, type, tariff);
+  drawPower(data);
+  drawBars(data);
+}
+['real-power', 'initial-pf', 'capacitor'].forEach(id => byId(id).addEventListener('input', () => {
+  byId('pf-action').hidden = true;
+  renderPower();
+}));
+function setCompensation(correction, message) {
+  byId('capacitor').value = fixed(correction, 2);
+  show('pf-action', message);
+  byId('pf-action').hidden = false;
+  renderPower();
+}
+byId('target-pf').addEventListener('click', () => {
+  const {q1, real} = pfData();
+  const needed = q1 - real * Math.tan(Math.acos(.95));
+  setCompensation(needed, `已依目前實功與原始功因補償 ${fixed(needed, 2)} kVAR，目標 PF 0.95 落後。`);
+});
+byId('over-pf').addEventListener('click', () => {
+  const {q1, real} = pfData();
+  setCompensation(q1 + .28 * real, '已把補償量加到負載所需虛功以上。比較功率三角形與線路電流。');
+});
+
+
+const singleModes = {
+  bare:{start:0, uses:'原理示範', detail:'僅主繞組。靜止時兩方向轉矩相消。撥動僅限模擬。'},
+  split:{start:1.5, switched:true, uses:'砂輪機、小泵', detail:'以高電阻輔繞組形成相位差，切離後由主繞組維持運轉。'},
+  cap:{start:3, switched:true, uses:'空壓機、抽水泵', detail:'起動電容增大相位差。典型起動轉矩約為額定的 250–350%。'},
+  psc:{start:.65, uses:'電風扇、冷氣風扇', detail:'運轉電容與輔繞組持續接入，運轉平順。'},
+  shade:{start:.35, uses:'小型排風扇', detail:'蔽極環使局部磁場延遲，起動方向由構造固定。'}
+};
+const single = {mode:'bare', ratio:0, direction:1, field:0, rotor:0, paused:false, detached:false};
+const ratedRatio = .95;
+const cutoffRatio = ratedRatio * 75 / 100;
+const orange = '#a64e09', purple = '#753a91';
+const singleButtons = [...document.querySelectorAll('[data-single]')];
+const singleSyncSpeed = () => 120 * 60 / value('single-poles');
+const singleLoad = () => value('single-load') / 100;
+const inductionTorque = slip => 2 * .17 * slip / (.17 ** 2 + slip ** 2);
+const torqueBase = inductionTorque(1 - ratedRatio) - inductionTorque(1 + ratedRatio);
+const forwardTorque = ratio => inductionTorque(1 - ratio) / torqueBase;
+const backwardTorque = ratio => -inductionTorque(1 + ratio) / torqueBase;
+const runTorque = ratio => forwardTorque(ratio) + backwardTorque(ratio);
+
+function startBranch(mode, ratio) {
+  return runTorque(ratio) + mode.start * (1 - .88 * ratio / cutoffRatio);
+}
+function steadyBranch(mode, ratio) {
+  // PSC and shaded-pole retain a directional contribution during operation.
+  const assist = mode.switched ? 0 : mode.start * (1 - ratio);
+  return runTorque(ratio) + assist;
+}
+function motorTorque(mode, magn, detached) {
+  return mode.switched && !detached ? startBranch(mode, magn) : steadyBranch(mode, magn);
+}
+function stepSingle(elapsed) {
+  const mode = singleModes[single.mode];
+  // Recompute acceleration from the same torque branches shown in the chart.
+  const available = motorTorque(mode, single.ratio, single.detached);
+  single.ratio = clamp(single.ratio + .55 * (available - singleLoad()) * elapsed, 0, 1);
+  if (mode.switched && single.ratio >= cutoffRatio) single.detached = true;
+  if (single.ratio === 0) single.detached = false;
+  single.field = (single.field + tau * singleSyncSpeed() / 7200 * elapsed) % tau;
+  single.rotor = (single.rotor + tau * single.direction * single.ratio * singleSyncSpeed() / 7200 * elapsed) % tau;
+}
+function drawSingleField() {
+  const {ctx, w, h} = surface('singleField');
+  if (!w || !h) return;
+  const y = (h - 27) / 2, a = single.field;
+  const centers = [w / 6, w / 2, 5 * w / 6];
+  const r = Math.min((h - 46) / 2, w / 6 - 12);
+  const face = ctx.createLinearGradient(0, y - r, 0, y + r);
+  face.addColorStop(0, '#fff');
+  face.addColorStop(1, '#dbe8f3');
+  centers.forEach(x => {
+    circle(ctx, x, y, r + 2, '#bacede');
+    circle(ctx, x, y, r, face);
+    line(ctx, [[x,y - r], [x,y + r]], '#8aa5bb', 1, [3,4]);
+    line(ctx, [[x - r,y], [x + r,y]], '#9fb6c9', 1, [3,4]);
+    circle(ctx, x, y, 2.6, ink);
+  });
+  const pulse = Math.cos(a);
+  if (Math.abs(pulse) * (r - 3) > 2) arrow(ctx, centers[0], y, (r - 3) * Math.abs(pulse), pulse < 0 ? Math.PI : 0, ink, 3);
+  arrow(ctx, centers[1], y, (r - 3) / 2, a, blue, 2.8);
+  arrow(ctx, centers[2], y, (r - 3) / 2, -a, orange, 2.8);
+  label(ctx, '=', w / 3, y, gray, 16, 'center');
+  label(ctx, '+', 2 * w / 3, y, gray, 16, 'center');
+  const names = ['B(t) 脈動', 'Bf 順時針', 'Bb 逆時針'];
+  [ink, blue, orange].forEach((color, i) => label(ctx, names[i], centers[i], h - 17, color, 12, 'center'));
+}
+function drawCentrifugal(ctx, left, right, h, detached) {
+  const x = (left + right) / 2, y = h * .59;
+  const color = detached ? '#16643d' : '#a44d05';
+  const gap = Math.min(22, (right - left) / 3.4);
+  const light = ctx.createRadialGradient(x, y, 3, x, y, 27);
+  light.addColorStop(0, detached ? '#99e4b7b8' : '#ffaf3dc9');
+  light.addColorStop(1, 'transparent');
+  circle(ctx, x, y, 27, light);
+  label(ctx, '離心開關', x, y - 39, ink, 12, 'center');
+  line(ctx, [[left,y], [x - gap,y]], color, 2.6);
+  line(ctx, [[x + gap,y], [right,y]], color, 2.6);
+  line(ctx, [[x - gap,y], [x + gap - (detached ? 2 : 0), y - (detached ? 19 : 0)]], color, 3.6);
+  [x - gap, x + gap].forEach(px => {
+    circle(ctx, px, y, 5.1, color);
+    circle(ctx, px, y, 2.7, detached ? '#c4f1d5' : '#ffcd76');
+  });
+  label(ctx, detached ? '已切離' : '閉合通電', x, y + 25, color, 12, 'center');
+}
+function drawSingleMachine() {
+  const {ctx, w, h} = surface('singleMachine');
+  if (!w || !h) return;
+  const switched = Boolean(singleModes[single.mode].switched);
+  const capacitance = single.mode === 'cap' || single.mode === 'psc';
+  const shaded = single.mode === 'shade';
+  const motorWidth = switched ? w * .63 : w;
+  const x = motorWidth / 2, y = h * .54;
+  const r = Math.min((h - 27) / 3.27, (motorWidth - 12) / 2.68);
+  const rotor = single.ratio === 0 ? .06 * Math.sin(single.field * 2) : single.rotor;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(r, r);
+  if (capacitance) {
+    line(ctx, [[.35,-1.45], [.62,-1.45], [.62,-.90]], '#4c596a', .038);
+    part(ctx, -.51, -1.64, 1.02, .35, .13, '#546c83', '#1e2c38');
+  }
+  const poles = value('single-poles');
+  const auxLayers = single.detached ? ['#475569', '#84919f', '#e2e8f0'] : ['#234f88', '#3b82f6', '#bfdbfe'];
+  const mainR = poles >= 6 ? .095 : poles === 4 ? .112 : .126;
+  const auxR = poles >= 6 ? .086 : poles === 4 ? .102 : .116;
+  drawCutaway(ctx, {
+    finCount:16, rotor, barCount:10, hot:0,
+    coils() {
+      for (let k = 0; k < poles; k++) {
+        const aMain = k * tau / poles;
+        coil(ctx, ...point(0, 0, .842, aMain), mainR, '#f7af66');
+        if (shaded) {
+          const copper = metal(ctx, 1, '#f8b77a', '#9b431b');
+          const [cx, cy] = point(0, 0, .842, aMain + tau / (4 * poles));
+          circle(ctx, cx, cy, mainR * .92, copper);
+          circle(ctx, cx, cy, mainR * .46, '#313d4b');
+        } else if (single.mode !== 'bare') {
+          const aAux = aMain + tau / (2 * poles);
+          coil(ctx, ...point(0, 0, .842, aAux), auxR, single.detached ? '#a4abb4' : '#60a5fa', auxLayers);
+        }
+      }
+    }
+  });
+  ctx.restore();
+  if (capacitance) label(ctx, '電容罐', x, y - r * 1.465, '#fff', Math.min(13, r * .29), 'center');
+  label(ctx, `單相 ${poles} 極馬達剖面`, x, h - 10, ink, 12, 'center');
+  if (switched) {
+    line(ctx, [[motorWidth,14], [motorWidth,h - 14]], '#c4d6e5', 1);
+    drawCentrifugal(ctx, motorWidth + 8, w - 8, h, single.detached);
+  }
+}
+
+function drawSingleTorque() {
+  const {ctx, w, h} = surface('singleTorque');
+  const mode = singleModes[single.mode], load = singleLoad(), ns = singleSyncSpeed();
+  const left = 44, right = w - 18, top = 50, bottom = h - 42;
+  const x = ratio => left + (ratio + 1) * (right - left) / 2;
+  const y = torque => bottom - (torque + 2.8) * (bottom - top) / 6.45;
+  const plot = (fn, from, to, color, width, dash) => {
+    const points = Array.from({length:121}, (_, index) => {
+      const ratio = from + (to - from) * index / 120;
+      return [x(ratio), y(fn(ratio))];
+    });
+    line(ctx, points, color, width, dash);
+  };
+  for (const tick of [-2, -1, 0, 1, 2, 3]) {
+    line(ctx, [[left,y(tick)], [right,y(tick)]], tick === 0 ? gray : '#dbe5ed');
+    label(ctx, String(tick * 100), left - 6, y(tick), gray, 12, 'right');
+  }
+  line(ctx, [[x(0),top], [x(0),bottom]], gray);
+  label(ctx, 'T (%)', 5, top - 3, gray, 12);
+  for (const tick of [-1, -.5, 0, .5, 1]) {
+    label(ctx, String(ns * tick), x(tick), bottom + 12, gray, 12, 'center');
+  }
+  label(ctx, 'nᵣ (rpm) · 負值為反轉', w / 2, h - 8, gray, 13, 'center');
+  plot(forwardTorque, -1, 1, blue, 1.7, [6,4]);
+  plot(backwardTorque, -1, 1, orange, 1.7, [6,4]);
+  const from = single.mode === 'bare' ? -1 : 0;
+  plot(ratio => steadyBranch(mode, ratio), from, 1, ink, 2.4);
+  if (mode.switched) {
+    plot(ratio => startBranch(mode, ratio), 0, cutoffRatio, purple, 2.6);
+    const xc = x(cutoffRatio);
+    line(ctx, [[xc,top], [xc,bottom]], purple, 1.5, [4,4]);
+    label(ctx, '75% 額定切離', xc - 4, top + 3, purple, 12, 'right');
+  }
+  const signedLoad = single.direction * load;
+  line(ctx, [[left,y(signedLoad)], [right,y(signedLoad)]], teal, 1.5, [3,4]);
+  const torque = single.direction * motorTorque(mode, single.ratio, single.detached);
+  circle(ctx, x(single.direction * single.ratio), y(torque), 5, red);
+  const keys = [
+    ['Tf 正轉', blue, [5,3]], ['Tb 反轉', orange, [5,3]], ['Trun 運轉', ink, []],
+    ['負載轉矩', teal, [3,3]], ['工作點', red, null]
+  ];
+  if (mode.switched) keys.push(['起動段', purple, []]);
+  keys.forEach(([name, color, dash], index) => {
+    const lx = (index % 3) * w / 3 + 6, ly = 10 + 19 * Math.floor(index / 3);
+    if (dash) line(ctx, [[lx,ly], [lx + 16,ly]], color, 2, dash);
+    else circle(ctx, lx + 8, ly, 4, color);
+    label(ctx, name, lx + 20, ly, color, w < 390 ? 12 : 14);
+  });
+}
+
+function explainSingle(mode, rpm, torque) {
+  const load = singleLoad();
+  const stopped = single.ratio === 0;
+  const stalled = stopped && load > mode.start;
+  const steady = Math.abs(torque - load) < .004;
+  const names = {bare:'無輔繞組', split:'分相式', cap:'電容起動式', psc:'電容運轉式（PSC）', shade:'蔽極式'};
+  const motion = stalled ? '堵轉'
+    : stopped && single.mode === 'bare' ? '靜止無法自起動'
+      : stopped && load === mode.start ? '負載等於起動轉矩，無法加速'
+        : steady ? '穩態運轉' : torque > load ? '加速中' : '減速中';
+  const switchState = mode.switched && single.detached ? ' · 已切離' : '';
+  const state = `${names[single.mode]} · 負載 ${value('single-load')}%｜${motion}（${rpm} rpm）${switchState}。`;
+  const effects = {
+    bare:stopped ? '靜止時正反磁場力道抵銷，轉子只抖動。模擬撥動讓同方向磁場推力占優勢。'
+      : '撥動後，同方向磁場推力占優勢，沿撥動方向轉動。切勿用手撥動通電設備。',
+    split:'高電阻輔繞組讓電流錯開，產生起動推力。',
+    cap:'起動電容拉大相位差，提供較強的起動推力。',
+    psc:'運轉電容和輔繞組持續接入，風扇運轉平順，但重載可能起不來。',
+    shade:'蔽極環讓局部磁場延後，給轉子固定方向的小推力，只適合輕載。'
+  };
+  let effect = effects[single.mode];
+  if (mode.switched) effect += single.detached ? '已達約 75% 額定轉速，離心開關已切離短時起動繞組，避免過熱。'
+    : '約達 75% 額定轉速時，離心開關會切離短時起動繞組，避免過熱。';
+  if (stalled) effect += '家電若持續堵轉又無保護，線圈可能在數十秒內過熱冒煙。';
+  showImpact('single', state, effect);
+}
+
+function renderSingle() {
+  const mode = singleModes[single.mode], ns = singleSyncSpeed(), poles = value('single-poles');
+  const stalled = single.ratio === 0 && singleLoad() > mode.start;
+  const direction = single.direction > 0 ? '正轉' : '反轉';
+  const torque = motorTorque(mode, single.ratio, single.detached);
+  const rpm = fixed(single.direction * single.ratio * ns, 1);
+  byId('single-forward').disabled = byId('single-reverse').disabled = single.mode !== 'bare' || single.ratio !== 0;
+  explainSingle(mode, rpm, torque);
+  show('single-poles-out', poles + ' 極');
+  show('single-load-out', value('single-load') + '%');
+  show('single-ns', ns + ' rpm');
+  show('single-nr', rpm + ' rpm');
+  show('single-slip', fixed((1 - single.ratio) * 100) + '%');
+  show('single-start', fixed(mode.start * 100, 0) + '%');
+  show('single-switch', mode.switched ? (single.detached ? '已切離' : '閉合') : '無此構造');
+  show('single-uses', mode.uses);
+  show('single-detail', mode.detail);
+  const cutoffNote = mode.switched ? '；75% 額定轉速 = ' + fixed(cutoffRatio * ns, 1) + ' rpm' : '';
+  show('single-formula', 'nₛ = 120 × 60 / ' + poles + '；s = (nₛ − |nᵣ|)/nₛ' + cutoffNote + '。');
+  let status = direction + (Math.abs(torque - singleLoad()) < .004 ? '穩態運轉' : (torque > singleLoad() ? '加速中' : '減速中'));
+  if (single.ratio === 0 && single.mode === 'bare') status = stalled ? '⚠ 堵轉｜Tₛₜ = 0，無法自起動' : 'Tₛₜ = 0，無法自起動';
+  else if (single.ratio === 0 && singleLoad() >= mode.start) status = stalled ? '⚠ 堵轉｜負載高於起動轉矩' : '負載等於起動轉矩，無法加速';
+  if (byId('single-status').textContent !== status) show('single-status', status);
+  byId('single-status').classList.toggle('stalled', stalled);
+  const keys = {
+    bare:'主繞組 · 鼠籠轉子',
+    split:'主繞組 · 輔繞組 · 離心開關',
+    cap:'起動電容罐 · 輔繞組 · 離心開關',
+    psc:'運轉電容罐 · 輔繞組持續通電',
+    shade:'銅色蔽極環 · 固定起動方向'
+  };
+  show('single-machine-key', keys[single.mode]);
+  drawSingleField();
+  drawSingleMachine();
+  drawSingleTorque();
+}
+function setSinglePause(pausedNow) {
+  single.paused = pausedNow;
+  byId('single-pause').setAttribute('aria-pressed', String(pausedNow));
+  show('single-pause', pausedNow ? '繼續' : '暫停');
+}
+function resetSingle() {
+  Object.assign(single, {ratio:0, direction:1, field:0, rotor:0, detached:false});
+  setSinglePause(false);
+  renderSingle();
+}
+singleButtons.forEach(button => button.addEventListener('click', () => {
+  single.mode = button.dataset.single;
+  singleButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  resetSingle();
+}));
+byId('single-forward').addEventListener('click', () => nudgeSingle(1));
+byId('single-reverse').addEventListener('click', () => nudgeSingle(-1));
+function nudgeSingle(direction) {
+  if (single.mode !== 'bare' || single.ratio !== 0) return;
+  single.direction = direction;
+  single.ratio = .55;
+  setSinglePause(false);
+  renderSingle();
+}
+byId('single-reset').addEventListener('click', resetSingle);
+byId('single-pause').addEventListener('click', () => setSinglePause(!single.paused));
+byId('single-poles').addEventListener('input', resetSingle);
+byId('single-load').addEventListener('input', renderSingle);
+
+
+function redraw() {
+  if (activeTab === 0) renderSync(performance.now());
+  if (activeTab === 1) updateMotor();
+  if (activeTab === 2) renderSingle();
+  if (activeTab === 3) renderPower();
+}
+let lastFrame = performance.now();
+function animate(now) {
+  const elapsed = Math.min(.1, Math.max(0, (now - lastFrame) / 1000));
+  lastFrame = now;
+  if (activeTab === 0 && syncState.breaker === 'open' && syncState.drift !== 0) renderSync(now);
+  if (activeTab === 1 && !paused) {
+    fieldAngle = ((fieldAngle + motorDir * tau * model.ns / 7200 * elapsed) % tau + tau) % tau;
+    rotorAngle = ((rotorAngle + motorDir * tau * model.nr / 7200 * elapsed) % tau + tau) % tau;
+    drawMotor();
+  }
+  if (activeTab === 2 && !single.paused) {
+    stepSingle(elapsed);
+    renderSingle();
+  }
+  requestAnimationFrame(animate);
+}
+window.addEventListener('resize', redraw);
+redraw();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>
